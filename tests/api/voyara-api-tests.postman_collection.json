@@ -1,0 +1,286 @@
+{
+  "info": {
+    "name": "Voyara Travel Agency - SQE Assignment 3 API Tests",
+    "description": "6 API test requests covering GET & POST methods, positive & negative cases, HTTP status assertions, field validation, and CSRF token chaining.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. GET Health Probe (Positive 200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Service reports status UP with date field', () => {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.status).to.eql('UP');",
+              "    pm.expect(json).to.have.property('date');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "health"
+          ]
+        }
+      }
+    },
+    {
+      "name": "2. GET Dynamic Quote - 2 Adults 1 Child (Positive 200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Server computes exact subtotal, 5% tax, and total', () => {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.unitAdult).to.eql(1290.00);",
+              "    pm.expect(json.unitChild).to.eql(903.00);",
+              "    pm.expect(json.subtotal).to.eql(3483.00);",
+              "    pm.expect(json.taxes).to.eql(174.15);",
+              "    pm.expect(json.total).to.eql(3657.15);",
+              "    pm.expect(json.bookable).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/quote?packageId=1&departureId=1&adults=2&children=1",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "quote"
+          ],
+          "query": [
+            {
+              "key": "packageId",
+              "value": "1"
+            },
+            {
+              "key": "departureId",
+              "value": "1"
+            },
+            {
+              "key": "adults",
+              "value": "2"
+            },
+            {
+              "key": "children",
+              "value": "1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "3. GET Dynamic Quote - Departure Price Override (Positive 200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Departure priceOverride $1450 applies with 5% tax', () => {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.unitAdult).to.eql(1450.00);",
+              "    pm.expect(json.taxes).to.eql(72.50);",
+              "    pm.expect(json.total).to.eql(1522.50);",
+              "    pm.expect(json.bookable).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/quote?packageId=1&departureId=2&adults=1&children=0",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "quote"
+          ],
+          "query": [
+            {
+              "key": "packageId",
+              "value": "1"
+            },
+            {
+              "key": "departureId",
+              "value": "2"
+            },
+            {
+              "key": "adults",
+              "value": "1"
+            },
+            {
+              "key": "children",
+              "value": "0"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "4. GET Dynamic Quote - Invalid Travelers (Negative 400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 400 Bad Request', () => pm.response.to.have.status(400));",
+              "pm.test('Error message reports invalid traveler count', () => {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json).to.have.property('error');",
+              "    pm.expect(json.error).to.include('Invalid number of travelers');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/quote?packageId=1&departureId=1&adults=0&children=0",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "quote"
+          ],
+          "query": [
+            {
+              "key": "packageId",
+              "value": "1"
+            },
+            {
+              "key": "departureId",
+              "value": "1"
+            },
+            {
+              "key": "adults",
+              "value": "0"
+            },
+            {
+              "key": "children",
+              "value": "0"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "5. GET Sitemap XML & Capture XSRF Cookie (Positive 200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Sitemap XML lists core routes', () => {",
+              "    pm.expect(pm.response.text()).to.include('/packages');",
+              "    pm.expect(pm.response.text()).to.include('/destinations');",
+              "});",
+              "const xsrf = pm.cookies.get('XSRF-TOKEN');",
+              "if (xsrf) { pm.collectionVariables.set('xsrfToken', xsrf); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/sitemap.xml",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "sitemap.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "6. POST Newsletter Subscribe with CSRF Header (POST Method)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 OK or 302 Redirect', () => {",
+              "    pm.expect([200, 302]).to.include(pm.response.code);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-XSRF-TOKEN",
+            "value": "{{xsrfToken}}"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "email",
+              "value": "postman.sqe@voyara.travel"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/newsletter",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "newsletter"
+          ]
+        }
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/app"
+    },
+    {
+      "key": "xsrfToken",
+      "value": ""
+    }
+  ]
+}

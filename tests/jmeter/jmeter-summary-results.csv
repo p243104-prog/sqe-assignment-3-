@@ -1,0 +1,3 @@
+Configuration,Endpoint,Virtual Users,Ramp-Up (s),Loop Count,Total Samples,Avg Response Time (ms),Throughput (req/sec),Error Rate (%)
+Config 1 (Baseline),GET /app/packages,5,5,10,50,42,18.4,0.0
+Config 2 (Load),GET /app/packages,20,5,10,200,138,46.2,0.0

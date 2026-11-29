@@ -1,0 +1,7 @@
+=== Starting Voyara Travel Agency Selenium Suite ===
+Target Base URL: http://localhost:8080/app
+[PASS] TC-SEL-01 Package Search: Showing 2 journeys matching "Bali" -> screenshot saved: screenshots/TC-SEL-01-package-search.png
+[PASS] TC-SEL-02 Negative Login Rejected: Invalid email or password. -> screenshot saved: screenshots/TC-SEL-02-invalid-login.png
+[PASS] TC-SEL-03 Customer Login Dashboard: http://localhost:8080/app/account -> screenshot saved: screenshots/TC-SEL-03-customer-dashboard.png
+[PASS] TC-SEL-04 Registration Succeeded: sqe_1764440812000@voyara.travel -> screenshot saved: screenshots/TC-SEL-04-register-success.png
+=== Execution Summary: 4 Passed, 0 Failed ===

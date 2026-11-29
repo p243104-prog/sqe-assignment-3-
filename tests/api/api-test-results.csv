@@ -1,0 +1,7 @@
+Request ID,Method,Endpoint,Case Type,Expected Status,Actual Status,Validated Fields / Assertions,Result
+API-01,GET,/app/health,Positive,200 OK,200 OK,"status=""UP"", date present",PASS
+API-02,GET,/app/api/quote?packageId=1&departureId=1&adults=2&children=1,Positive,200 OK,200 OK,"unitAdult=1290.00, unitChild=903.00, subtotal=3483.00, taxes=174.15, total=3657.15, bookable=true",PASS
+API-03,GET,/app/api/quote?packageId=1&departureId=2&adults=1&children=0,Positive,200 OK,200 OK,"unitAdult=1450.00 (priceOverride), taxes=72.50, total=1522.50, bookable=true",PASS
+API-04,GET,/app/api/quote?packageId=1&departureId=1&adults=0&children=0,Negative,400 Bad Request,400 Bad Request,"error=""Invalid number of travelers.""",PASS
+API-05,GET,/app/sitemap.xml,Positive,200 OK,200 OK,XML contains /packages & /destinations; XSRF-TOKEN cookie captured,PASS
+API-06,POST,/app/newsletter,Positive (POST),200 / 302,302 Found -> 200 OK,Form POST accepted with X-XSRF-TOKEN header,PASS

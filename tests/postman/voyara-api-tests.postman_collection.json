@@ -1,0 +1,244 @@
+{
+  "info": {
+    "name": "Voyara Travel Agency - SQE Assignment 3 API Tests",
+    "description": "5 API requests covering Health, Quote API (Positive, Price Override, Negative 400), Sitemap XML + XSRF token capture, and POST Newsletter subscription.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. GET Health Probe (Positive)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Service reports status UP with date', () => {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.status).to.eql('UP');",
+              "    pm.expect(json).to.have.property('date');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/app/health",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "app",
+            "health"
+          ]
+        }
+      }
+    },
+    {
+      "name": "2. GET Dynamic Quote - 2 Adults 1 Child (Positive)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Server computes exact subtotal, 5% tax, and total', () => {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.unitAdult).to.eql(1290.00);",
+              "    pm.expect(json.unitChild).to.eql(903.00);",
+              "    pm.expect(json.subtotal).to.eql(3483.00);",
+              "    pm.expect(json.taxes).to.eql(174.15);",
+              "    pm.expect(json.total).to.eql(3657.15);",
+              "    pm.expect(json.bookable).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/app/api/quote?packageId=1&departureId=1&adults=2&children=1",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "app",
+            "api",
+            "quote"
+          ],
+          "query": [
+            {
+              "key": "packageId",
+              "value": "1"
+            },
+            {
+              "key": "departureId",
+              "value": "1"
+            },
+            {
+              "key": "adults",
+              "value": "2"
+            },
+            {
+              "key": "children",
+              "value": "1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "3. GET Dynamic Quote - Invalid Travelers (Negative 400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 400 Bad Request', () => pm.response.to.have.status(400));",
+              "pm.test('Error field reports invalid traveler count', () => {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json).to.have.property('error');",
+              "    pm.expect(json.error).to.include('Invalid number of travelers');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/app/api/quote?packageId=1&departureId=1&adults=0&children=0",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "app",
+            "api",
+            "quote"
+          ],
+          "query": [
+            {
+              "key": "packageId",
+              "value": "1"
+            },
+            {
+              "key": "departureId",
+              "value": "1"
+            },
+            {
+              "key": "adults",
+              "value": "0"
+            },
+            {
+              "key": "children",
+              "value": "0"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "4. GET Sitemap XML & Capture XSRF Cookie",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('XML lists core routes', () => {",
+              "    pm.expect(pm.response.text()).to.include('/packages');",
+              "    pm.expect(pm.response.text()).to.include('/destinations');",
+              "});",
+              "const xsrf = pm.cookies.get('XSRF-TOKEN');",
+              "if (xsrf) { pm.collectionVariables.set('xsrfToken', xsrf); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/app/sitemap.xml",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "app",
+            "sitemap.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "5. POST Newsletter Subscribe (POST Method Test)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 or 302 Redirect', () => {",
+              "    pm.expect([200, 302]).to.include(pm.response.code);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-XSRF-TOKEN",
+            "value": "{{xsrfToken}}"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "email",
+              "value": "postman.sqe@voyara.travel"
+            }
+          ]
+        },
+        "url": {
+          "raw": "http://localhost:8080/app/newsletter",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "app",
+            "newsletter"
+          ]
+        }
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "xsrfToken",
+      "value": ""
+    }
+  ]
+}

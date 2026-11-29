@@ -1,0 +1,13 @@
+{
+  "name": "voyara-selenium-tests",
+  "version": "1.0.0",
+  "description": "SE3002 Assignment 3 - Selenium WebDriver JavaScript Automation Suite for Voyara Travel Agency",
+  "main": "run-tests.js",
+  "scripts": {
+    "test": "node run-tests.js"
+  },
+  "dependencies": {
+    "chromedriver": "^131.0.0",
+    "selenium-webdriver": "^4.27.0"
+  }
+}

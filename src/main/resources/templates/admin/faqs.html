@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{admin/frag :: ahead('FAQs')}"></th:block>
+</head>
+<body>
+<div class="admin-shell">
+    <aside th:replace="~{admin/frag :: sidebar('faqs')}"></aside>
+    <div class="admin-area">
+        <header th:replace="~{admin/frag :: topbar('FAQs')}"></header>
+        <section class="admin-content">
+            <form th:action="@{/admin/faqs}" method="post" class="panel card-form">
+                <h2>Add a new FAQ</h2>
+                <div class="form-grid">
+                    <div class="field grow"><label for="f-q">Question</label><input id="f-q" type="text" name="question" required></div>
+                    <div class="field narrow"><label for="f-o">Order</label><input id="f-o" type="number" name="sortOrder" value="0" min="0"></div>
+                </div>
+                <div class="field"><label for="f-a">Answer</label><textarea id="f-a" rows="3" name="answer" required></textarea></div>
+                <label class="check"><input type="checkbox" name="active" checked> Active</label>
+                <button class="btn btn-primary" type="submit">Add FAQ</button>
+            </form>
+
+            <div class="panel card-form" th:each="f : ${faqs}">
+                <form th:action="@{/admin/faqs}" method="post">
+                    <input type="hidden" name="id" th:value="${f.id}">
+                    <div class="form-grid">
+                        <div class="field grow"><label>Question</label><input type="text" name="question" th:value="${f.question}" required></div>
+                        <div class="field narrow"><label>Order</label><input type="number" name="sortOrder" th:value="${f.sortOrder}" min="0"></div>
+                        <div class="field narrow check-inline"><label>Active</label><input type="checkbox" name="active" th:checked="${f.active}"></div>
+                    </div>
+                    <div class="field"><label>Answer</label><textarea rows="3" name="answer" required th:text="${f.answer}">Answer</textarea></div>
+                    <div class="row-actions">
+                        <button class="btn btn-outline btn-sm" type="submit">Save</button>
+                    </div>
+                </form>
+                <form th:action="@{|/admin/faqs/${f.id}/delete|}" method="post" class="row-actions">
+                    <button class="btn btn-danger btn-sm" type="submit" data-confirm="Delete this FAQ?">Delete</button>
+                </form>
+            </div>
+        </section>
+    </div>
+</div>
+<script th:src="@{/js/main.js?v=2}" defer></script>
+</body>
+</html>

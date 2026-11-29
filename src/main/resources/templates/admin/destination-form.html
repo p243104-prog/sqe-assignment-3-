@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{admin/frag :: ahead(${form.id != null} ? 'Edit destination' : 'New destination')}"></th:block>
+</head>
+<body>
+<div class="admin-shell">
+    <aside th:replace="~{admin/frag :: sidebar('destinations')}"></aside>
+    <div class="admin-area">
+        <header th:replace="~{admin/frag :: topbar(${form.id != null} ? 'Edit destination' : 'New destination')}"></header>
+        <section class="admin-content">
+            <form th:action="@{/admin/destinations}" th:object="${form}" method="post" class="panel card-form">
+                <input type="hidden" th:field="*{id}">
+                <div class="alert alert-error" th:if="${error}" th:text="${error}">Error</div>
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="d-name">Name</label>
+                        <input id="d-name" type="text" th:field="*{name}" required>
+                        <p class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Required</p>
+                    </div>
+                    <div class="field">
+                        <label for="d-slug">Slug (blank = from name)</label>
+                        <input id="d-slug" type="text" th:field="*{slug}" placeholder="bali">
+                    </div>
+                </div>
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="d-country">Country</label>
+                        <input id="d-country" type="text" th:field="*{country}" required>
+                    </div>
+                    <div class="field">
+                        <label for="d-continent">Continent</label>
+                        <input id="d-continent" type="text" th:field="*{continent}">
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="d-summary">Short summary (shown on cards)</label>
+                    <textarea id="d-summary" rows="2" th:field="*{summary}" required></textarea>
+                </div>
+                <div class="field">
+                    <label for="d-desc">Description (blank line = new paragraph)</label>
+                    <textarea id="d-desc" rows="6" th:field="*{description}" required></textarea>
+                </div>
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="d-season">Best season</label>
+                        <input id="d-season" type="text" th:field="*{bestSeason}">
+                    </div>
+                    <div class="field">
+                        <label for="d-lang">Languages</label>
+                        <input id="d-lang" type="text" th:field="*{language}">
+                    </div>
+                    <div class="field">
+                        <label for="d-cur">Currency</label>
+                        <input id="d-cur" type="text" th:field="*{currency}">
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="d-card">Card image URL (4:3)</label>
+                    <input id="d-card" type="url" th:field="*{cardImageUrl}" placeholder="https://...">
+                </div>
+                <div class="field">
+                    <label for="d-hero">Hero image URL (wide)</label>
+                    <input id="d-hero" type="url" th:field="*{heroImageUrl}" placeholder="https://...">
+                </div>
+                <div class="field">
+                    <label for="d-gallery">Gallery URLs (one per line)</label>
+                    <textarea id="d-gallery" rows="4" th:field="*{galleryUrls}" placeholder="https://..."></textarea>
+                </div>
+                <div class="form-grid checks">
+                    <label class="check"><input type="checkbox" th:field="*{featured}"> Featured on homepage</label>
+                    <label class="check"><input type="checkbox" th:field="*{active}"> Visible on public site</label>
+                </div>
+                <div class="row-actions">
+                    <button class="btn btn-primary" type="submit">Save destination</button>
+                    <a class="btn btn-ghost" th:href="@{/admin/destinations}">Cancel</a>
+                </div>
+            </form>
+        </section>
+    </div>
+</div>
+<script th:src="@{/js/main.js?v=2}" defer></script>
+</body>
+</html>

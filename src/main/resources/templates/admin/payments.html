@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{admin/frag :: ahead('Payments')}"></th:block>
+</head>
+<body>
+<div class="admin-shell">
+    <aside th:replace="~{admin/frag :: sidebar('payments')}"></aside>
+    <div class="admin-area">
+        <header th:replace="~{admin/frag :: topbar('Payments')}"></header>
+        <section class="admin-content">
+            <form class="filter-bar" method="get" th:action="@{/admin/payments}">
+                <div class="field">
+                    <label for="pay-status">Status</label>
+                    <select id="pay-status" name="status" data-autosubmit>
+                        <option value="" th:selected="${status == ''}">All</option>
+                        <option th:each="s : ${statuses}" th:value="${s.name()}" th:text="${s.name()}"
+                                th:selected="${status == s.name()}">STATUS</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" type="submit">Filter</button>
+            </form>
+            <div class="table-wrap panel">
+                <table class="table">
+                    <thead><tr><th>Booking</th><th>Customer</th><th>Amount</th><th>Transaction ref</th><th>Submitted</th><th>Status</th><th>Actions</th></tr></thead>
+                    <tbody>
+                    <tr th:each="p : ${page.content}">
+                        <td><a th:href="@{|/admin/bookings/${p.booking.id}|}" th:text="${p.booking.reference}">TA-2026-000000</a></td>
+                        <td th:text="${p.booking.user.email}">email</td>
+                        <td th:text="'$' + ${#numbers.formatDecimal(p.amount, 1, 'COMMA', 2, 'POINT')}">$2,709.00</td>
+                        <td th:text="${p.reference}">REF-001</td>
+                        <td th:text="${#temporals.format(p.submittedAt, 'MMM d, HH:mm')}">Jan 1, 10:00</td>
+                        <td><span th:replace="~{fragments :: badge(${p.status.name()})}"></span></td>
+                        <td th:if="${p.status.name() == 'SUBMITTED'}" class="verify-cell">
+                            <form th:action="@{|/admin/payments/${p.id}/verify|}" method="post" class="inline-form">
+                                <input type="hidden" name="approve" value="true">
+                                <button class="btn btn-primary btn-sm" type="submit" data-confirm="Confirm this payment matches your bank records?">Approve</button>
+                            </form>
+                            <form th:action="@{|/admin/payments/${p.id}/verify|}" method="post" class="inline-form">
+                                <input type="hidden" name="approve" value="false">
+                                <input type="text" name="reason" placeholder="Reason" required class="reason-input">
+                                <button class="btn btn-danger btn-sm" type="submit">Reject</button>
+                            </form>
+                        </td>
+                        <td th:if="${p.status.name() != 'SUBMITTED'}" class="muted">processed</td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(page.content)}"><td colspan="7" class="muted">No payments yet.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <nav th:replace="fragments :: pagination(${page}, ${pageBase})"></nav>
+        </section>
+    </div>
+</div>
+<script th:src="@{/js/main.js?v=2}" defer></script>
+</body>
+</html>

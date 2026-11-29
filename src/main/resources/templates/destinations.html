@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <th:block th:replace="~{fragments :: pageHead('Destinations', 'Places Voyara knows deeply: Bali, Santorini, Kyoto, the Swiss Alps, the Maldives and more.')}"></th:block>
+</head>
+<body>
+<header th:replace="~{fragments :: navbar('destinations')}"></header>
+<main>
+    <div th:replace="~{fragments :: alerts}"></div>
+    <section class="page-hero">
+        <div class="container">
+            <p class="eyebrow">Destinations</p>
+            <h1>Places we know by heart</h1>
+            <p class="lede">Each destination below is operated by our own guides and partner teams - not resold from a marketplace.</p>
+        </div>
+    </section>
+    <section class="section">
+        <div class="container">
+            <div class="grid grid-dest" th:if="${!#lists.isEmpty(destinations.content)}">
+                <th:block th:each="d : ${destinations.content}">
+                <article th:replace="~{fragments :: destCard(${d})}"></article>
+            </th:block>
+            </div>
+            <div class="empty-state" th:if="${#lists.isEmpty(destinations.content)}">
+                <h2>No destinations yet</h2>
+                <p>Our team is preparing the first routes. Check back soon.</p>
+            </div>
+            <nav th:replace="fragments :: pagination(${destinations}, ${pageBase})"></nav>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+<script th:src="@{/js/main.js?v=2}" defer></script>
+</body>
+</html>

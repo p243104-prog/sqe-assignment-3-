@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <th:block th:replace="~{fragments :: pageHead('Curated journeys for the considered traveler', 'Voyara is a premium travel studio crafting small-group and custom journeys: destinations, packages, bookings and human support.')}"></th:block>
+</head>
+<body class="page-home">
+<header th:replace="~{fragments :: navbar('home')}"></header>
+<main>
+    <div th:replace="~{fragments :: alerts}"></div>
+
+    <!-- HERO -->
+    <section class="hero" th:with="slides=${#lists.size(featuredDestinations) > 2 ? featuredDestinations : featuredDestinations}">
+        <div class="hero-slides">
+            <div class="hero-slide is-live" th:each="d, iter : ${#lists.size(featuredDestinations) > 2 ? featuredDestinations : featuredDestinations}"
+                 th:if="${iter.index < 3}" th:style="${d.heroImageUrl != null} ? 'background-image:url(' + ${d.heroImageUrl} + ')'">
+            </div>
+        </div>
+        <div class="hero-veil" aria-hidden="true"></div>
+        <div class="hero-inner">
+            <p class="hero-eyebrow" th:text="${site['tagline']}">Journeys, curated slowly.</p>
+            <h1>Travel designed like it matters.</h1>
+            <p class="hero-sub">Small-group departures and private custom routes, planned by people who have actually been there. Real availability, transparent pricing, human support.</p>
+            <div class="hero-cta">
+                <a class="btn btn-primary" th:href="@{/packages}">Browse journeys</a>
+                <a class="btn btn-outline-light" th:href="@{/custom-trip}">Plan a custom trip</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- QUICK SEARCH -->
+    <section class="search-band" aria-label="Quick search">
+        <form th:action="@{/packages}" method="get" class="search-form">
+            <div class="field">
+                <label for="q-destination">Destination</label>
+                <select id="q-destination" name="destination">
+                    <option value="">Anywhere</option>
+                    <option th:each="d : ${destinations}" th:value="${d.slug}" th:text="${d.name}">Bali</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="q-category">Style of travel</label>
+                <select id="q-category" name="category">
+                    <option value="">All styles</option>
+                    <option th:each="c : ${categories}" th:value="${c.slug}" th:text="${c.name}">Adventure</option>
+                </select>
+            </div>
+            <button class="btn btn-primary" type="submit">Search journeys</button>
+        </form>
+    </section>
+
+    <!-- FEATURED DESTINATIONS -->
+    <section class="section">
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">Where we go</p>
+                <h2>Destinations we know by heart</h2>
+            </div>
+            <a class="link-more" th:href="@{/destinations}">All destinations →</a>
+        </div>
+        <div class="grid grid-dest">
+            <th:block th:each="d : ${featuredDestinations}">
+                <article th:replace="~{fragments :: destCard(${d})}"></article>
+            </th:block>
+        </div>
+    </section>
+
+    <!-- FEATURED PACKAGES -->
+    <section class="section section-alt">
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">Bookable now</p>
+                <h2>Featured journeys</h2>
+            </div>
+            <a class="link-more" th:href="@{/packages}">See all packages →</a>
+        </div>
+        <div class="grid grid-pkg">
+            <th:block th:each="p : ${featuredPackages}">
+                <article th:replace="~{fragments :: pkgCard(${p})}"></article>
+            </th:block>
+        </div>
+    </section>
+
+    <!-- CATEGORIES -->
+    <section class="section">
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">Styles of travel</p>
+                <h2>Find your kind of trip</h2>
+            </div>
+        </div>
+        <div class="chips-row">
+            <a class="chip-big" th:each="c : ${categories}" th:href="@{/packages(category=${c.slug})}" th:text="${c.name}">Adventure</a>
+        </div>
+    </section>
+
+    <!-- WHY US -->
+    <section class="section section-alt">
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">Why Voyara</p>
+                <h2>Built on honesty, run by humans</h2>
+            </div>
+        </div>
+        <div class="grid grid-4">
+            <div class="value-card">
+                <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+                <h3>Real availability</h3>
+                <p>Seats, departures and prices live in our system. What you see is what you can actually book.</p>
+            </div>
+            <div class="value-card">
+                <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 21s-7-4.6-9.3-9A5.6 5.6 0 0112 5.6 5.6 5.6 0 0121.3 12C19 16.4 12 21 12 21z"/></svg>
+                <h3>Honest pricing</h3>
+                <p>Prices are computed on our servers and locked at booking. No bait rates, no surprise fees at checkout.</p>
+            </div>
+            <div class="value-card">
+                <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M17 8a5 5 0 10-10 0c0 4-2 5-2 5h14s-2-1-2-5"/><path d="M10 3v2M14 3v2"/></svg>
+                <h3>Verified payments</h3>
+                <p>We work by bank transfer and verify every payment with our bank. Your booking is confirmed by a human.</p>
+            </div>
+            <div class="value-card">
+                <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg>
+                <h3>Support on the ground</h3>
+                <p>Licensed guides in every destination and a direct line to us for the whole trip.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- STATS -->
+    <section class="stats-band">
+        <div>
+            <strong th:text="${stats['destinations']}">10</strong>
+            <span>destinations</span>
+        </div>
+        <div>
+            <strong th:text="${stats['packages']}">10</strong>
+            <span>curated journeys</span>
+        </div>
+        <div>
+            <strong th:text="${stats['stories']}">5</strong>
+            <span>travel stories</span>
+        </div>
+        <div>
+            <strong>1</strong>
+            <span>email away</span>
+        </div>
+    </section>
+
+    <!-- TESTIMONIALS -->
+    <section class="section" th:if="${#lists.size(testimonials) > 0}">
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">Travelers</p>
+                <h2>What they say afterwards</h2>
+            </div>
+        </div>
+        <div class="grid grid-3">
+            <blockquote class="quote-card" th:each="t : ${#lists.size(testimonials) > 3 ? testimonials.subList(0,3) : testimonials}">
+                <span th:replace="~{fragments :: stars(${t.rating})}"></span>                <p th:text="${t.content}">Content</p>
+                <footer>
+                    <strong th:text="${t.authorName}">Name</strong>
+                    <span th:if="${t.authorLocation != null && !t.authorLocation.isEmpty()}" th:text="${t.authorLocation}">Location</span>
+                </footer>
+            </blockquote>
+        </div>
+    </section>
+
+    <!-- JOURNAL -->
+    <section class="section section-alt" th:if="${#lists.size(recentPosts) > 0}">
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">Journal</p>
+                <h2>Field notes & guides</h2>
+            </div>
+            <a class="link-more" th:href="@{/blog}">Read the journal →</a>
+        </div>
+        <div class="grid grid-3">
+            <th:block th:each="post : ${recentPosts}">
+                <article th:replace="~{fragments :: blogCard(${post})}"></article>
+            </th:block>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta-band">
+        <div>
+            <h2>Have somewhere in mind that isn't on a list?</h2>
+            <p>Tell us the feeling you're after. A route sketch comes back within 72 hours.</p>
+        </div>
+        <a class="btn btn-primary btn-lg" th:href="@{/custom-trip}">Start a custom trip</a>
+    </section>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+<script th:src="@{/js/main.js?v=2}" defer></script>
+</body>
+</html>

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{admin/frag :: ahead(${form.id != null} ? 'Edit package' : 'New package')}"></th:block>
+</head>
+<body>
+<div class="admin-shell">
+    <aside th:replace="~{admin/frag :: sidebar('packages')}"></aside>
+    <div class="admin-area">
+        <header th:replace="~{admin/frag :: topbar(${form.id != null} ? 'Edit package' : 'New package')}"></header>
+        <section class="admin-content">
+            <form th:action="@{/admin/packages}" th:object="${form}" method="post" class="panel card-form">
+                <input type="hidden" th:field="*{id}">
+                <div class="alert alert-error" th:if="${error}" th:text="${error}">Error</div>
+
+                <h2>Basics</h2>
+                <div class="form-grid">
+                    <div class="field grow">
+                        <label for="p-title">Title</label>
+                        <input id="p-title" type="text" th:field="*{title}" required>
+                        <p class="field-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}">Required</p>
+                    </div>
+                    <div class="field">
+                        <label for="p-slug">Slug (blank = from title)</label>
+                        <input id="p-slug" type="text" th:field="*{slug}">
+                    </div>
+                </div>
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="p-dest">Destination</label>
+                        <select id="p-dest" th:field="*{destinationId}" required>
+                            <option th:each="d : ${destinations}" th:value="${d.id}" th:text="${d.name}">Bali</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="p-cat">Category</label>
+                        <select id="p-cat" th:field="*{categoryId}" required>
+                            <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}">Culture</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="p-summary">Short summary (shown on cards)</label>
+                    <textarea id="p-summary" rows="2" th:field="*{summary}" required></textarea>
+                </div>
+                <div class="field">
+                    <label for="p-desc">Description (blank line = new paragraph)</label>
+                    <textarea id="p-desc" rows="5" th:field="*{description}" required></textarea>
+                </div>
+
+                <h2>Logistics & pricing</h2>
+                <div class="form-grid">
+                    <div class="field"><label for="p-days">Days</label><input id="p-days" type="number" min="1" max="90" th:field="*{durationDays}" required></div>
+                    <div class="field"><label for="p-nights">Nights</label><input id="p-nights" type="number" min="0" max="89" th:field="*{durationNights}" required></div>
+                    <div class="field"><label for="p-price">Base price / adult (USD)</label><input id="p-price" type="number" step="0.01" min="0.01" th:field="*{basePrice}" required></div>
+                    <div class="field"><label for="p-child">Child discount %</label><input id="p-child" type="number" min="0" max="60" th:field="*{childDiscountPercent}"></div>
+                    <div class="field"><label for="p-max">Max group size</label><input id="p-max" type="number" min="1" max="100" th:field="*{maxGroupSize}" required></div>
+                </div>
+
+                <h2>Media</h2>
+                <div class="form-grid">
+                    <div class="field"><label for="p-card">Card image URL (4:3)</label><input id="p-card" type="url" th:field="*{cardImageUrl}"></div>
+                    <div class="field"><label for="p-hero">Hero image URL (wide)</label><input id="p-hero" type="url" th:field="*{heroImageUrl}"></div>
+                </div>
+                <div class="field">
+                    <label for="p-gallery">Gallery URLs (one per line)</label>
+                    <textarea id="p-gallery" rows="3" th:field="*{galleryUrls}"></textarea>
+                </div>
+
+                <h2>Includes / excludes</h2>
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="p-inc">Included (one per line)</label>
+                        <textarea id="p-inc" rows="5" th:field="*{includes}" required></textarea>
+                    </div>
+                    <div class="field">
+                        <label for="p-exc">Not included (one per line)</label>
+                        <textarea id="p-exc" rows="5" th:field="*{excludes}" required></textarea>
+                    </div>
+                </div>
+
+                <h2>Itinerary</h2>
+                <div id="itinerary-rows">
+                    <fieldset class="row-box" th:each="day, st : *{itinerary}">
+                        <div class="form-grid">
+                            <div class="field narrow"><label>Day</label><input type="number" min="1" max="60" th:field="*{itinerary[__st.index__].dayNumber}"></div>
+                            <div class="field grow"><label>Title</label><input type="text" th:field="*{itinerary[__st.index__].title}"></div>
+                            <div class="field grow"><label>Description</label><textarea rows="2" th:field="*{itinerary[__st.index__].description}"></textarea></div>
+                        </div>
+                        <button type="button" class="linklike row-remove">Remove day</button>
+                    </fieldset>
+                </div>
+                <button type="button" class="btn btn-ghost btn-sm" id="add-itinerary">+ Add day</button>
+
+                <h2>Departures</h2>
+                <p class="muted small">Editing a departure keeps its existing seat reservations. Removing a row deletes that departure.</p>
+                <div id="departure-rows">
+                    <fieldset class="row-box" th:each="d, st : *{departures}">
+                        <input type="hidden" th:field="*{departures[__st.index__].id}">
+                        <div class="form-grid">
+                            <div class="field"><label>Start date</label><input type="date" th:field="*{departures[__st.index__].startDate}"></div>
+                            <div class="field"><label>End date</label><input type="date" th:field="*{departures[__st.index__].endDate}"></div>
+                            <div class="field"><label>Seats total</label><input type="number" min="0" max="100" th:field="*{departures[__st.index__].seatsTotal}"></div>
+                            <div class="field"><label>Price override (blank = base)</label><input type="text" inputmode="decimal" th:field="*{departures[__st.index__].priceOverride}"></div>
+                        </div>
+                        <button type="button" class="linklike row-remove">Remove departure</button>
+                    </fieldset>
+                </div>
+                <button type="button" class="btn btn-ghost btn-sm" id="add-departure">+ Add departure</button>
+
+                <h2>Visibility</h2>
+                <div class="form-grid checks">
+                    <label class="check"><input type="checkbox" th:field="*{featured}"> Featured on homepage</label>
+                    <label class="check"><input type="checkbox" th:field="*{active}"> Visible and bookable</label>
+                </div>
+
+                <div class="row-actions">
+                    <button class="btn btn-primary btn-lg" type="submit">Save package</button>
+                    <a class="btn btn-ghost" th:href="@{/admin/packages}">Cancel</a>
+                </div>
+            </form>
+
+            <template id="tpl-itinerary">
+                <fieldset class="row-box">
+                    <div class="form-grid">
+                        <div class="field narrow"><label>Day</label><input type="number" min="1" max="60" name="itinerary[IDX].dayNumber" value="1"></div>
+                        <div class="field grow"><label>Title</label><input type="text" name="itinerary[IDX].title"></div>
+                        <div class="field grow"><label>Description</label><textarea rows="2" name="itinerary[IDX].description"></textarea></div>
+                    </div>
+                    <button type="button" class="linklike row-remove">Remove day</button>
+                </fieldset>
+            </template>
+            <template id="tpl-departure">
+                <fieldset class="row-box">
+                    <div class="form-grid">
+                        <div class="field"><label>Start date</label><input type="date" name="departures[IDX].startDate"></div>
+                        <div class="field"><label>End date</label><input type="date" name="departures[IDX].endDate"></div>
+                        <div class="field"><label>Seats total</label><input type="number" min="0" max="100" name="departures[IDX].seatsTotal" value="12"></div>
+                        <div class="field"><label>Price override</label><input type="text" inputmode="decimal" name="departures[IDX].priceOverride"></div>
+                    </div>
+                    <button type="button" class="linklike row-remove">Remove departure</button>
+                </fieldset>
+            </template>
+        </section>
+    </div>
+</div>
+<script th:src="@{/js/main.js?v=2}" defer></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <th:block th:replace="~{fragments :: pageHead(${post.title}, ${post.excerpt})}"></th:block>
+</head>
+<body>
+<header th:replace="~{fragments :: navbar('blog')}"></header>
+<main>
+    <div th:replace="~{fragments :: alerts}"></div>
+    <article class="post">
+        <div class="container">
+            <nav class="crumbs" aria-label="Breadcrumb">
+                <a th:href="@{/blog}">Journal</a>
+                <span aria-hidden="true">/</span>
+                <span th:text="${post.title}">Title</span>
+            </nav>
+            <h1 th:text="${post.title}">Title</h1>
+            <p class="post-meta">
+                <span th:if="${post.category != null && !post.category.isEmpty()}" th:text="${post.category}">Culture</span>
+                <span aria-hidden="true">·</span>
+                <span th:text="${post.authorName}">Author</span>
+                <span aria-hidden="true">·</span>
+                <time th:text="${#temporals.format(post.publishedAt != null ? post.publishedAt : post.createdAt.toLocalDate(), 'MMMM d, yyyy')}">Jan 1, 2026</time>
+                <span aria-hidden="true">·</span>
+                <span th:text="${post.views} + ' reads'">12 reads</span>
+            </p>
+        </div>
+        <figure class="post-cover" th:if="${post.coverImageUrl != null}">
+            <img th:src="${post.coverImageUrl}" th:alt="${post.title}">
+        </figure>
+        <div class="container prose post-body" th:utext="${post.content}">
+            <p>Article content.</p>
+        </div>
+    </article>
+
+    <section class="section section-alt" th:if="${!#lists.isEmpty(related)}">
+        <div class="container">
+            <div class="section-head">
+                <div>
+                    <p class="eyebrow">Keep reading</p>
+                    <h2>More from the journal</h2>
+                </div>
+            </div>
+            <div class="grid grid-3">
+                <th:block th:each="p : ${related}">
+                    <article th:replace="~{fragments :: blogCard(${p})}"></article>
+                </th:block>
+            </div>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+<script th:src="@{/js/main.js?v=2}" defer></script>
+</body>
+</html>

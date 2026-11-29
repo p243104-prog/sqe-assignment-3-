@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{admin/frag :: ahead('Bookings')}"></th:block>
+</head>
+<body>
+<div class="admin-shell">
+    <aside th:replace="~{admin/frag :: sidebar('bookings')}"></aside>
+    <div class="admin-area">
+        <header th:replace="~{admin/frag :: topbar('Bookings')}"></header>
+        <section class="admin-content">
+            <form class="filter-bar" method="get" th:action="@{/admin/bookings}">
+                <div class="field">
+                    <label for="b-status">Status</label>
+                    <select id="b-status" name="status" data-autosubmit>
+                        <option value="" th:selected="${status == ''}">All</option>
+                        <option th:each="s : ${statuses}" th:value="${s.name()}" th:text="${#strings.replace(s.name(), '_', ' ')}"
+                                th:selected="${status == s.name()}">STATUS</option>
+                    </select>
+                </div>
+                <div class="field grow">
+                    <label for="b-q">Search (reference or email)</label>
+                    <input id="b-q" type="search" name="q" th:value="${q}">
+                </div>
+                <button class="btn btn-primary" type="submit">Filter</button>
+            </form>
+            <div class="table-wrap panel">
+                <table class="table">
+                    <thead><tr><th>Reference</th><th>Package</th><th>Customer</th><th>Created</th><th>Travelers</th><th>Total</th><th>Status</th></tr></thead>
+                    <tbody>
+                    <tr th:each="b : ${page.content}">
+                        <td><a th:href="@{|/admin/bookings/${b.id}|}" th:text="${b.reference}">TA-2026-000000</a></td>
+                        <td th:text="${b.travelPackage.title}">Title</td>
+                        <td th:text="${b.user.email}">email</td>
+                        <td th:text="${#temporals.format(b.createdAt, 'MMM d, yyyy')}">Jan 1, 2026</td>
+                        <td th:text="${b.travelersCount}">2</td>
+                        <td th:text="'$' + ${#numbers.formatDecimal(b.totalAmount, 1, 'COMMA', 0, 'POINT')}">$2,709</td>
+                        <td><span th:replace="~{fragments :: badge(${b.status.name()})}"></span></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(page.content)}"><td colspan="7" class="muted">No bookings found.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <nav th:replace="fragments :: pagination(${page}, ${pageBase})"></nav>
+        </section>
+    </div>
+</div>
+<script th:src="@{/js/main.js?v=2}" defer></script>
+</body>
+</html>

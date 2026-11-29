@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <th:block th:replace="~{fragments :: pageHead('FAQs', 'Booking, payments, insurance, cancellations - the answers travelers ask for most.')}"></th:block>
+</head>
+<body>
+<header th:replace="~{fragments :: navbar('faqs')}"></header>
+<main>
+    <div th:replace="~{fragments :: alerts}"></div>
+    <section class="page-hero">
+        <div class="container">
+            <p class="eyebrow">Support</p>
+            <h1>Frequently asked</h1>
+            <p class="lede">Everything about booking, paying and preparing. Still stuck? <a th:href="@{/contact}">Contact us</a>.</p>
+        </div>
+    </section>
+    <section class="section">
+        <div class="container faq-list">
+            <details class="it-day" th:each="f : ${faqs}" th:open="${fStat.first}">
+                <summary><span class="it-title" th:text="${f.question}">Question</span></summary>
+                <p th:text="${f.answer}">Answer</p>
+            </details>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+<script th:src="@{/js/main.js?v=2}" defer></script>
+</body>
+</html>

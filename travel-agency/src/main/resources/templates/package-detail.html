@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <th:block th:replace="~{fragments :: pageHead(${pkg.title}, ${pkg.summary})}"></th:block>
+</head>
+<body class="page-package">
+<header th:replace="~{fragments :: navbar('packages')}"></header>
+<main>
+    <div th:replace="~{fragments :: alerts}"></div>
+
+    <section class="pkg-hero" th:style="${pkg.heroImageUrl != null} ? 'background-image:url(' + ${pkg.heroImageUrl} + ')'">
+        <div class="pkg-hero-veil" aria-hidden="true"></div>
+        <div class="container pkg-hero-inner">
+            <nav class="crumbs" aria-label="Breadcrumb">
+                <a th:href="@{/packages}">Packages</a>
+                <span aria-hidden="true">/</span>
+                <span th:text="${pkg.title}">Title</span>
+            </nav>
+            <span class="chip" th:text="${pkg.category.name}">Category</span>
+            <h1 th:text="${pkg.title}">Title</h1>
+            <p class="pkg-hero-meta">
+                <span th:text="${pkg.destination.name}">Destination</span>
+                <span aria-hidden="true">·</span>
+                <span th:text="|${pkg.durationDays} days / ${pkg.durationNights} nights|">7 days</span>
+                <span aria-hidden="true">·</span>
+                <span th:text="|Max group ${pkg.maxGroupSize}|">Max 12</span>
+            </p>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container pkg-layout">
+            <div class="pkg-main">
+                <p class="lede" th:text="${pkg.summary}">Summary</p>
+                <div class="prose">
+                    <p th:each="line : ${#strings.arraySplit(pkg.description, '\n')}" th:text="${line}">Paragraph</p>
+                </div>
+
+                <!-- Gallery -->
+                <div class="gallery" th:if="${!#lists.isEmpty(pkg.images)}">
+                    <h2 class="h-sm">Photos</h2>
+                    <div class="gallery-grid">
+                        <button type="button" class="gallery-item" th:each="img : ${pkg.images}" th:attr="data-full=${img.url}" th:if="${img.url != null}">
+                            <img th:src="${img.url}" th:alt="${img.caption != null ? img.caption : pkg.title}" loading="lazy">
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Itinerary -->
+                <div class="itinerary" th:if="${!#lists.isEmpty(pkg.itinerary)}">
+                    <h2>Day by day</h2>
+                    <details class="it-day" th:each="day : ${pkg.itinerary}" th:open="${day.dayNumber == 1}">
+                        <summary>
+                            <span class="it-num" th:text="|Day ${day.dayNumber}|">Day 1</span>
+                            <span class="it-title" th:text="${day.title}">Title</span>
+                        </summary>
+                        <p th:text="${day.description}">Description</p>
+                    </details>
+                </div>
+
+                <!-- Inclusions -->
+                <div class="inc-exc">
+                    <div class="inc">
+                        <h2>What's included</h2>
+                        <ul>
+                            <li th:each="line : ${#strings.arraySplit(pkg.includes, '\n')}" th:text="${line}">Item</li>
+                        </ul>
+                    </div>
+                    <div class="exc">
+                        <h2>Not included</h2>
+                        <ul>
+                            <li th:each="line : ${#strings.arraySplit(pkg.excludes, '\n')}" th:text="${line}">Item</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Departures -->
+                <div class="departures" th:if="${!#lists.isEmpty(departures)}">
+                    <h2>Upcoming departures</h2>
+                    <div class="table-wrap">
+                        <table class="table">
+                            <thead>
+                            <tr><th>Dates</th><th>Price / adult</th><th>Seats left</th><th></th></tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="d : ${departures}">
+                                <td>
+                                    <strong th:text="${#temporals.format(d.startDate, 'MMM d, yyyy')}">Jan 1, 2026</strong><br>
+                                    <small th:text="'ends ' + ${#temporals.format(d.endDate, 'MMM d, yyyy')}">ends Jan 7, 2026</small>
+                                </td>
+                                <td>
+                                    <strong th:text="'$' + ${#numbers.formatDecimal(d.priceOverride != null ? d.priceOverride : pkg.basePrice, 1, 'COMMA', 2, 'POINT')}">$1,290.00</strong>
+                                    <small th:if="${d.priceOverride != null}" class="muted">peak price</small>
+                                </td>
+                                <td>
+                                    <span th:if="${d.seatsLeft > 4}" class="seats seats-ok" th:text="|${d.seatsLeft} available|">12 available</span>
+                                    <span th:if="${d.seatsLeft > 0 && d.seatsLeft <= 4}" class="seats seats-few" th:text="|only ${d.seatsLeft} left|">3 left</span>
+                                    <span th:if="${d.seatsLeft == 0}" class="seats seats-out">sold out</span>
+                                </td>
+                                <td class="ta-right">
+                                    <a th:if="${d.seatsLeft > 0}" class="btn btn-outline btn-sm"
+                                       th:href="@{/booking/new(packageId=${pkg.id},departureId=${d.id},adults=1,children=0)}">Select</a>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Reviews -->
+                <div class="reviews" th:if="${!#lists.isEmpty(reviews)}">
+                    <h2>Traveler reviews</h2>
+                    <blockquote class="quote-card" th:each="t : ${reviews}">
+                        <span th:replace="~{fragments :: stars(${t.rating})}"></span>
+                        <p th:text="${t.content}">Content</p>
+                        <footer>
+                            <strong th:text="${t.authorName}">Name</strong>
+                            <span th:if="${t.authorLocation != null && !t.authorLocation.isEmpty()}" th:text="${t.authorLocation}">Location</span>
+                        </footer>
+                    </blockquote>
+                </div>
+            </div>
+
+            <!-- Booking widget -->
+            <aside class="pkg-side">
+                <div class="book-widget" th:if="${!#lists.isEmpty(departures)}" id="book-widget"
+                     th:attr="data-package-id=${pkg.id}, data-child-pct=${pkg.childDiscountPercent}, data-quote-url=@{/api/quote}">
+                    <p class="price price-lg">
+                        <strong th:text="'$' + ${#numbers.formatDecimal(pkg.basePrice, 1, 'COMMA', 2, 'POINT')}">$1,290.00</strong>
+                        <span class="per">/ adult</span>
+                    </p>
+                    <p class="muted" th:if="${pkg.childDiscountPercent > 0}" th:text="|Children save ${pkg.childDiscountPercent}%|">Children save 30%</p>
+                    <form id="quote-form" th:action="@{/booking/new}" method="get">
+                        <input type="hidden" name="packageId" th:value="${pkg.id}">
+                        <div class="field">
+                            <label for="w-departure">Departure</label>
+                            <select id="w-departure" name="departureId">
+                                <option th:each="d : ${departures}" th:if="${d.seatsLeft > 0}" th:value="${d.id}"
+                                        th:selected="${dStat.first}"
+                                        th:text="|${#temporals.format(d.startDate, 'MMM d, yyyy')} - ${#temporals.format(d.endDate, 'MMM d')} · $${#numbers.formatDecimal(d.priceOverride != null ? d.priceOverride : pkg.basePrice, 1, 'COMMA', 0, 'POINT')} · ${d.seatsLeft} seats|">
+                                    Jan 12, 2026 · $1290 · 12 seats
+                                </option>
+                            </select>
+                        </div>
+                        <div class="steppers">
+                            <div class="field">
+                                <label for="w-adults">Adults</label>
+                                <input id="w-adults" type="number" name="adults" value="1" min="1" max="20" inputmode="numeric">
+                            </div>
+                            <div class="field">
+                                <label for="w-children">Children</label>
+                                <input id="w-children" type="number" name="children" value="0" min="0" max="20" inputmode="numeric">
+                            </div>
+                        </div>
+                        <div class="quote-box" id="quote-box" th:if="${quote != null}">
+                            <div><span>Adults (×<span id="q-adult-count">1</span>)</span><span id="q-adult" th:text="'$' + ${#numbers.formatDecimal(quote.unitAdult, 1, 'COMMA', 2, 'POINT')}">$1,290.00</span></div>
+                            <div class="qb-row qb-child" hidden><span>Children</span><span id="q-child">$0.00</span></div>
+                            <div class="qb-sub"><span>Subtotal</span><span id="q-subtotal" th:text="'$' + ${#numbers.formatDecimal(quote.subtotal, 1, 'COMMA', 2, 'POINT')}">$1,290.00</span></div>
+                            <div class="qb-sub"><span>Taxes & fees (5%)</span><span id="q-taxes" th:text="'$' + ${#numbers.formatDecimal(quote.taxes, 1, 'COMMA', 2, 'POINT')}">$64.50</span></div>
+                            <div class="qb-total"><span>Total</span><span id="q-total" th:text="'$' + ${#numbers.formatDecimal(quote.total, 1, 'COMMA', 2, 'POINT')}">$1,354.50</span></div>
+                            <p class="qb-note muted">Prices are computed on our servers and re-verified at booking.</p>
+                        </div>
+                        <button class="btn btn-primary btn-block btn-lg" type="submit">Continue to booking</button>
+                        <p class="widget-note muted">You won't be charged yet. Payment is arranged after your booking is created.</p>
+                    </form>
+                </div>
+                <div class="book-widget" th:if="${#lists.isEmpty(departures)}">
+                    <h3>No open departures</h3>
+                    <p class="muted">All dates for this journey are sold out or closed. Ask us about a private departure:</p>
+                    <a class="btn btn-outline btn-block" th:href="@{/custom-trip}">Request this trip privately</a>
+                </div>
+                <div class="fact-card side-fact">
+                    <h3>Good to know</h3>
+                    <p class="muted">Free cancellation until your payment is verified. Travel insurance required. Need a different date? <a th:href="@{/custom-trip}">Make it private</a>.</p>
+                </div>
+            </aside>
+        </div>
+    </section>
+
+    <!-- Related -->
+    <section class="section section-alt" th:if="${!#lists.isEmpty(related)}">
+        <div class="container">
+            <div class="section-head">
+                <div>
+                    <p class="eyebrow">Keep exploring</p>
+                    <h2>Similar journeys</h2>
+                </div>
+            </div>
+            <div class="grid grid-pkg">
+                <th:block th:each="p : ${related}">
+                    <article th:replace="~{fragments :: pkgCard(${p})}"></article>
+                </th:block>
+            </div>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+<dialog class="lightbox" aria-label="Image viewer">
+    <button type="button" class="lightbox-close" aria-label="Close">×</button>
+    <img src="" alt="Gallery image">
+</dialog>
+<script th:src="@{/js/main.js?v=2}" defer></script>
+</body>
+</html>

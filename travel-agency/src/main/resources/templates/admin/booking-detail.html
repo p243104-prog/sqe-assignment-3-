@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{admin/frag :: ahead('Booking ' + ${booking.reference})}"></th:block>
+</head>
+<body>
+<div class="admin-shell">
+    <aside th:replace="~{admin/frag :: sidebar('bookings')}"></aside>
+    <div class="admin-area">
+        <header th:replace="~{admin/frag :: topbar('Booking ' + ${booking.reference})}"></header>
+        <section class="admin-content">
+            <div class="panel booking-head">
+                <div>
+                    <h2 th:text="${booking.reference}">TA-2026-000000</h2>
+                    <span th:replace="~{fragments :: badge(${booking.status.name()})}"></span>
+                </div>
+                <div class="row-actions">
+                    <a class="btn btn-outline btn-sm" th:href="@{|/booking/${booking.reference}|}" target="_blank">Customer view ↗</a>
+                    <form th:action="@{|/admin/bookings/${booking.id}/complete|}" method="post"
+                          th:if="${booking.status.name() == 'CONFIRMED'}">
+                        <button class="btn btn-outline btn-sm" type="submit">Mark completed</button>
+                    </form>
+                    <form th:action="@{|/admin/bookings/${booking.id}/refund|}" method="post"
+                          th:if="${booking.status.name() == 'CONFIRMED' or booking.status.name() == 'COMPLETED'}">
+                        <button class="btn btn-outline btn-sm" type="submit" data-confirm="Mark as refunded? Remember to actually transfer the refund.">Mark refunded</button>
+                    </form>
+                    <form th:action="@{|/admin/bookings/${booking.id}/cancel|}" method="post"
+                          th:if="${booking.status.name() == 'PENDING' or booking.status.name() == 'AWAITING_PAYMENT' or booking.status.name() == 'PAYMENT_SUBMITTED' or booking.status.name() == 'REJECTED' or booking.status.name() == 'CONFIRMED'}">
+                        <button class="btn btn-danger btn-sm" type="submit" data-confirm="Cancel this booking and release the reserved seats?">Cancel booking</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="admin-grid">
+                <div class="panel">
+                    <h2>Customer & trip</h2>
+                    <dl class="quote-lines">
+                        <div><span>Account</span><span th:text="${booking.user.fullName} + ' (' + ${booking.user.email} + ')'">Name</span></div>
+                        <div><span>Contact</span><span th:text="${booking.contactEmail} + ' · ' + ${booking.contactPhone}">email · phone</span></div>
+                        <div><span>Package</span><span><a th:href="@{'/packages/' + ${booking.travelPackage.slug}}" th:text="${booking.travelPackage.title}">Title</a></span></div>
+                        <div><span>Departure</span><span th:text="${#temporals.format(booking.departure.startDate, 'MMM d, yyyy')} + ' → ' + ${#temporals.format(booking.departure.endDate, 'MMM d, yyyy')}">dates</span></div>
+                        <div><span>Seats reserved</span><span th:text="${booking.travelersCount} + ' of ' + ${booking.departure.seatsTotal}">2 of 12</span></div>
+                        <div><span>Created</span><span th:text="${#temporals.format(booking.createdAt, 'MMM d, yyyy HH:mm')}">Jan 1, 2026</span></div>
+                    </dl>
+                    <div th:if="${booking.specialRequests != null && !booking.specialRequests.isEmpty()}">
+                        <h3 class="h-sm">Special requests</h3>
+                        <p class="muted" th:text="${booking.specialRequests}">Requests</p>
+                    </div>
+                </div>
+                <div class="panel">
+                    <h2>Price (locked at booking)</h2>
+                    <dl class="quote-lines">
+                        <div><span>Adults</span><span th:text="${booking.adults} + ' × $' + ${#numbers.formatDecimal(booking.unitAdult, 1, 'COMMA', 2, 'POINT')}">1 × $1,290.00</span></div>
+                        <div th:if="${booking.children > 0}"><span>Children</span><span th:text="${booking.children} + ' × $' + ${#numbers.formatDecimal(booking.unitChild, 1, 'COMMA', 2, 'POINT')}">0</span></div>
+                        <div class="qb-sub"><span>Subtotal</span><span th:text="'$' + ${#numbers.formatDecimal(booking.subtotal, 1, 'COMMA', 2, 'POINT')}">$2,580.00</span></div>
+                        <div class="qb-sub"><span>Taxes & fees</span><span th:text="'$' + ${#numbers.formatDecimal(booking.taxes, 1, 'COMMA', 2, 'POINT')}">$129.00</span></div>
+                        <div class="qb-total"><span>Total</span><span th:text="'$' + ${#numbers.formatDecimal(booking.totalAmount, 1, 'COMMA', 2, 'POINT')}">$2,709.00</span></div>
+                    </dl>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2>Travelers</h2>
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead><tr><th>#</th><th>Full name</th><th>Type</th><th>Passport</th><th>Nationality</th></tr></thead>
+                        <tbody>
+                        <tr th:each="t, st : ${booking.travelers}">
+                            <td th:text="${st.count}">1</td>
+                            <td th:text="${t.fullName}">Name</td>
+                            <td th:text="${t.type.name().toLowerCase()}">adult</td>
+                            <td th:text="${t.passportNumber == null || t.passportNumber.isEmpty() ? '-' : t.passportNumber}">-</td>
+                            <td th:text="${t.nationality == null || t.nationality.isEmpty() ? '-' : t.nationality}">-</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2>Payments</h2>
+                <p class="muted small">Verify against your bank statement before confirming. Rejection notifies the customer to resubmit.</p>
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead><tr><th>Submitted</th><th>Transaction ref</th><th>Amount</th><th>Status</th><th>Verified</th><th>Actions</th></tr></thead>
+                        <tbody>
+                        <tr th:each="p : ${payments}">
+                            <td th:text="${#temporals.format(p.submittedAt, 'MMM d, yyyy HH:mm')}">Jan 1, 2026</td>
+                            <td th:text="${p.reference}">REF-001</td>
+                            <td th:text="'$' + ${#numbers.formatDecimal(p.amount, 1, 'COMMA', 2, 'POINT')}">$2,709.00</td>
+                            <td><span th:replace="~{fragments :: badge(${p.status.name()})}"></span></td>
+                            <td>
+                                <span th:if="${p.verifiedAt != null}"
+                                      th:text="${#temporals.format(p.verifiedAt, 'MMM d, HH:mm')} + ' by ' + ${p.verifiedBy != null ? p.verifiedBy.email : 'system'}">verified</span>
+                                <span th:if="${p.verifiedAt == null}" class="muted">-</span>
+                                <span th:if="${p.notes != null && !p.notes.isEmpty()}" class="muted small" th:text="'note: ' + ${p.notes}">note</span>
+                            </td>
+                            <td th:if="${p.status.name() == 'SUBMITTED'}" class="verify-cell">
+                                <form th:action="@{|/admin/payments/${p.id}/verify|}" method="post" class="inline-form">
+                                    <input type="hidden" name="approve" value="true">
+                                    <button class="btn btn-primary btn-sm" type="submit" data-confirm="Confirm this payment matches your bank records?">Approve</button>
+                                </form>
+                                <form th:action="@{|/admin/payments/${p.id}/verify|}" method="post" class="inline-form">
+                                    <input type="hidden" name="approve" value="false">
+                                    <input type="text" name="reason" placeholder="Reason for rejection" required class="reason-input">
+                                    <button class="btn btn-danger btn-sm" type="submit" data-confirm="Reject this payment? The customer will be asked to resubmit.">Reject</button>
+                                </form>
+                            </td>
+                            <td th:if="${p.status.name() != 'SUBMITTED'}" class="muted">processed</td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(payments)}"><td colspan="6" class="muted">No payment submitted yet.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+<script th:src="@{/js/main.js?v=2}" defer></script>
+</body>
+</html>

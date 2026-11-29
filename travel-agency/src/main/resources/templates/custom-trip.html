@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <th:block th:replace="~{fragments :: pageHead('Custom trips', 'Tell us the trip you imagine. A route sketch arrives within 72 hours.')}"></th:block>
+</head>
+<body>
+<header th:replace="~{fragments :: navbar('custom-trip')}"></header>
+<main>
+    <div th:replace="~{fragments :: alerts}"></div>
+    <section class="page-hero">
+        <div class="container">
+            <p class="eyebrow">Custom trips</p>
+            <h1>Start from a blank page</h1>
+            <p class="lede">Tell us the feeling you are after. Within 72 hours you get an honest route sketch - including what to skip.</p>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container split">
+            <div class="split-main">
+                <form th:action="@{/custom-trip}" th:object="${form}" method="post" class="card-form">
+                    <div class="alert alert-error" th:if="${error}" th:text="${error}">Error</div>
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="cu-name">Your name</label>
+                            <input id="cu-name" type="text" th:field="*{name}" required>
+                            <p class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Required</p>
+                        </div>
+                        <div class="field">
+                            <label for="cu-email">Email</label>
+                            <input id="cu-email" type="email" th:field="*{email}" required>
+                            <p class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Required</p>
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="cu-phone">Phone (optional)</label>
+                            <input id="cu-phone" type="tel" th:field="*{phone}">
+                        </div>
+                        <div class="field">
+                            <label for="cu-party">Travelers</label>
+                            <input id="cu-party" type="number" min="1" max="50" th:field="*{partySize}" placeholder="2">
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <div class="field grow">
+                            <label for="cu-dest">Where in the world? (destination or idea)</label>
+                            <input id="cu-dest" type="text" th:field="*{destinationInterest}" placeholder="somewhere with mountains and no crowds">
+                        </div>
+                        <div class="field">
+                            <label for="cu-date">Roughly when?</label>
+                            <input id="cu-date" type="date" th:field="*{travelDate}">
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="cu-budget">Budget per person</label>
+                        <select id="cu-budget" th:field="*{budgetRange}">
+                            <option value="">Prefer not to say</option>
+                            <option value="Under $1,500">Under $1,500</option>
+                            <option value="$1,500 - $3,000">$1,500 - $3,000</option>
+                            <option value="$3,000 - $6,000">$3,000 - $6,000</option>
+                            <option value="$6,000+">$6,000+</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="cu-msg">Tell us about the trip</label>
+                        <textarea id="cu-msg" rows="6" th:field="*{message}" required
+                                  placeholder="We want slow mornings, one big hike, and food we couldn't find at home..."></textarea>
+                        <p class="field-error" th:if="${#fields.hasErrors('message')}" th:errors="*{message}">Required</p>
+                    </div>
+                    <button class="btn btn-primary btn-lg" type="submit">Send my brief</button>
+                </form>
+            </div>
+            <aside class="split-side">
+                <div class="fact-card">
+                    <h3>How it works</h3>
+                    <ol class="steps">
+                        <li><strong>The brief.</strong> Five minutes of honest answers.</li>
+                        <li><strong>The sketch.</strong> A route and rhythm proposal in 72h - usually two variants.</li>
+                        <li><strong>The book.</strong> Day-by-day plan with maps, tickets and a human on standby.</li>
+                    </ol>
+                </div>
+                <div class="fact-card">
+                    <h3>What it costs</h3>
+                    <p class="muted small">Planning is free until you say yes. When you book, our standard 8% design fee is included in the price - no surprises later.</p>
+                </div>
+            </aside>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+<script th:src="@{/js/main.js?v=2}" defer></script>
+</body>
+</html>

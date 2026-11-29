@@ -1,7 +1,4 @@
-target/
-data/
-logs/
 node_modules/
-.idea/
-.vscode/
-*.iml
+travel-agency/target/
+.DS_Store
+*.log

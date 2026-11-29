@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <th:block th:replace="~{fragments :: pageHead('Booking details', 'Status and payment details for your Voyara booking.')}"></th:block>
+</head>
+<body>
+<header th:replace="~{fragments :: navbar('account')}"></header>
+<main>
+    <div th:replace="~{fragments :: alerts}"></div>
+
+    <section class="page-hero">
+        <div class="container">
+            <p class="eyebrow">Booking</p>
+            <h1 th:text="${booking.reference}">TA-2026-000000</h1>
+            <p><span th:replace="~{fragments :: badge(${booking.status.name()})}"></span></p>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container split">
+            <div class="split-main">
+                <div class="timeline-wrap">
+                    <ol th:replace="~{fragments :: timeline(${booking.status})}"></ol>
+                    <p class="muted" th:if="${booking.status.name() == 'CANCELLED'}">This booking has been cancelled. Reserved seats were released.</p>
+                    <p class="muted" th:if="${booking.status.name() == 'REJECTED'}">Your last payment could not be verified. Please check the reference and submit again below, or <a th:href="@{/contact}">contact us</a>.</p>
+                    <p class="muted" th:if="${booking.status.name() == 'REFUNDED'}">This booking has been refunded via bank transfer.</p>
+                </div>
+
+                <div class="fact-card">
+                    <h3>Trip</h3>
+                    <div class="trip-line">
+                        <strong><a th:href="@{'/packages/' + ${booking.travelPackage.slug}}" th:text="${booking.travelPackage.title}">Title</a></strong>
+                        <span class="muted" th:text="${booking.travelPackage.destination.name} + ' · ' + ${booking.travelPackage.durationDays} + ' days'">Bali · 7 days</span>
+                    </div>
+                    <dl class="quote-lines">
+                        <div><span>Departure</span><span th:text="${#temporals.format(booking.departure.startDate, 'MMM d, yyyy')} + ' – ' + ${#temporals.format(booking.departure.endDate, 'MMM d, yyyy')}">Jan 12 - Jan 18, 2026</span></div>
+                        <div><span>Travelers</span><span th:text="${booking.travelersCount} + ' (' + ${booking.adults} + ' adults, ' + ${booking.children} + ' children)'">2 (2 adults, 0 children)</span></div>
+                        <div class="qb-sub"><span>Adult price</span><span th:text="'$' + ${#numbers.formatDecimal(booking.unitAdult, 1, 'COMMA', 2, 'POINT')}">$1,290.00</span></div>
+                        <div class="qb-sub" th:if="${booking.children > 0}"><span>Child price</span><span th:text="'$' + ${#numbers.formatDecimal(booking.unitChild, 1, 'COMMA', 2, 'POINT')}">$903.00</span></div>
+                        <div class="qb-sub"><span>Subtotal</span><span th:text="'$' + ${#numbers.formatDecimal(booking.subtotal, 1, 'COMMA', 2, 'POINT')}">$2,580.00</span></div>
+                        <div class="qb-sub"><span>Taxes & fees</span><span th:text="'$' + ${#numbers.formatDecimal(booking.taxes, 1, 'COMMA', 2, 'POINT')}">$129.00</span></div>
+                        <div class="qb-total"><span>Total due</span><span th:text="'$' + ${#numbers.formatDecimal(booking.totalAmount, 1, 'COMMA', 2, 'POINT')}">$2,709.00</span></div>
+                    </dl>
+                    <div class="travelers-list" th:if="${!#lists.isEmpty(booking.travelers)}">
+                        <h4>Travelers</h4>
+                        <ul>
+                            <li th:each="t : ${booking.travelers}">
+                                <strong th:text="${t.fullName}">Name</strong>
+                                <span class="muted" th:text="|${t.type.name().toLowerCase()}|">adult</span>
+                                <span class="muted" th:if="${t.passportNumber != null && !t.passportNumber.isEmpty()}" th:text="'· ' + ${t.passportNumber}">· P1234</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div th:if="${booking.specialRequests != null && !booking.specialRequests.isEmpty()}">
+                        <h4>Special requests</h4>
+                        <p class="muted" th:text="${booking.specialRequests}">Requests</p>
+                    </div>
+                </div>
+
+                <!-- PAYMENT -->
+                <div class="fact-card payment-card" th:if="${booking.status.name() == 'AWAITING_PAYMENT' or booking.status.name() == 'PAYMENT_SUBMITTED' or booking.status.name() == 'REJECTED'}">
+                    <h3>Pay by bank transfer</h3>
+                    <dl class="bank-lines">
+                        <div><span>Beneficiary</span><span th:text="${site['bankAccountName']}">Voyara Travel LLC</span></div>
+                        <div><span>Bank</span><span th:text="${site['bankName']}">Meridian Trust Bank</span></div>
+                        <div><span>Account</span><span th:text="${site['bankAccountNumber']}">8841 2209 7765</span></div>
+                        <div><span>SWIFT</span><span th:text="${site['bankSwift']}">MTBKY33X</span></div>
+                        <div><span>Amount</span><strong th:text="'$' + ${#numbers.formatDecimal(booking.totalAmount, 1, 'COMMA', 2, 'POINT')}">$2,709.00</strong></div>
+                        <div><span>Reference</span><strong th:text="${booking.reference}">TA-2026-000000</strong></div>
+                    </dl>
+                    <p class="muted small" th:text="${site['paymentInstructions']}">Transfer instructions.</p>
+
+                    <form th:action="@{|/booking/${booking.reference}/payment|}" th:object="${paymentForm}" method="post" class="inline-form">
+                        <h4>Submitted your transfer? Tell us the details:</h4>
+                        <div class="form-grid">
+                            <div class="field grow">
+                                <label for="p-ref">Bank transfer reference / transaction ID</label>
+                                <input id="p-ref" type="text" th:field="*{reference}" required>
+                            </div>
+                            <div class="field">
+                                <label for="p-amount">Amount transferred (USD)</label>
+                                <input id="p-amount" type="number" step="0.01" min="1" th:field="*{amount}" required>
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" type="submit">Submit for verification</button>
+                        <p class="muted small">Our team checks the transfer with our bank - usually within one business day. We never mark a payment as successful before verification.</p>
+                    </form>
+                </div>
+
+                <div class="fact-card confirmed-card" th:if="${booking.status.name() == 'CONFIRMED' or booking.status.name() == 'COMPLETED'}">
+                    <h3>See you out there</h3>
+                    <p class="muted">Your booking is confirmed and your seats are locked. The final itinerary and guide contact arrive by email 7 days before departure.</p>
+                    <form th:action="@{|/account/bookings/${booking.reference}/review|}" th:object="${reviewForm}" method="post" class="review-form">
+                        <h4>Tell other travelers about it</h4>
+                        <div class="form-grid">
+                            <div class="field">
+                                <label for="r-rating">Rating</label>
+                                <select id="r-rating" th:field="*{rating}">
+                                    <option value="5">5 - exceptional</option>
+                                    <option value="4">4 - great</option>
+                                    <option value="3">3 - good</option>
+                                    <option value="2">2 - disappointing</option>
+                                    <option value="1">1 - poor</option>
+                                </select>
+                            </div>
+                            <div class="field grow">
+                                <label for="r-loc">Where are you from? (optional)</label>
+                                <input id="r-loc" type="text" th:field="*{authorLocation}">
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label for="r-content">Your review</label>
+                            <textarea id="r-content" rows="3" th:field="*{content}" required></textarea>
+                        </div>
+                        <button class="btn btn-outline" type="submit">Send review</button>
+                        <p class="muted small">Reviews appear on the site after moderation.</p>
+                    </form>
+                </div>
+
+                <!-- Payments history -->
+                <div class="fact-card" th:if="${!#lists.isEmpty(payments)}">
+                    <h3>Payment history</h3>
+                    <div class="table-wrap">
+                        <table class="table">
+                            <thead><tr><th>Submitted</th><th>Reference</th><th>Amount</th><th>Status</th></tr></thead>
+                            <tbody>
+                            <tr th:each="p : ${payments}">
+                                <td th:text="${#temporals.format(p.submittedAt, 'MMM d, yyyy HH:mm')}">Jan 1, 2026 10:00</td>
+                                <td th:text="${p.reference}">REF-001</td>
+                                <td th:text="'$' + ${#numbers.formatDecimal(p.amount, 1, 'COMMA', 2, 'POINT')}">$2,709.00</td>
+                                <td><span th:replace="~{fragments :: badge(${p.status.name()})}"></span></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <aside class="split-side">
+                <div class="fact-card">
+                    <h3>Need to change something?</h3>
+                    <p class="muted small">Free cancellation until your payment is verified. After confirmation, standard cancellation terms apply.</p>
+                    <form th:action="@{|/booking/${booking.reference}/cancel|}" method="post"
+                          th:if="${booking.status.name() == 'PENDING' or booking.status.name() == 'AWAITING_PAYMENT' or booking.status.name() == 'PAYMENT_SUBMITTED' or booking.status.name() == 'REJECTED' or booking.status.name() == 'CONFIRMED'}">
+                        <button class="btn btn-danger btn-block" type="submit"
+                                data-confirm="Cancel this booking? Reserved seats will be released immediately.">Cancel booking</button>
+                    </form>
+                </div>
+            </aside>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+<script th:src="@{/js/main.js?v=2}" defer></script>
+</body>
+</html>

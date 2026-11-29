@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <th:block th:replace="~{fragments :: pageHead('Sign in', 'Sign in to your Voyara account to manage bookings, saved trips and profile.')}"></th:block>
+</head>
+<body class="auth-page">
+<header th:replace="~{fragments :: navbar('auth')}"></header>
+<main class="auth-wrap">
+    <div class="auth-card">
+        <h1>Welcome back</h1>
+        <p class="muted">Sign in to manage your journeys.</p>
+        <div class="alert alert-success" th:if="${registered}">Account created - sign in below.</div>
+        <div class="alert alert-error" th:if="${loginError}">Wrong email or password, or the account is disabled.</div>
+        <div class="alert alert-info" th:if="${param.containsKey('signed-out')}">You are signed out. See you next trip.</div>
+        <form th:action="@{/login}" method="post">
+            <div class="field">
+                <label for="l-email">Email</label>
+                <input id="l-email" type="email" name="username" autocomplete="email" required autofocus>
+            </div>
+            <div class="field">
+                <label for="l-pass">Password</label>
+                <input id="l-pass" type="password" name="password" autocomplete="current-password" required>
+            </div>
+            <button class="btn btn-primary btn-block btn-lg" type="submit">Sign in</button>
+        </form>
+        <p class="auth-alt">New to Voyara? <a th:href="@{/register}">Create an account</a></p>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+<script th:src="@{/js/main.js?v=2}" defer></script>
+</body>
+</html>

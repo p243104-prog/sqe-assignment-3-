@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{admin/frag :: ahead('Dashboard')}"></th:block>
+</head>
+<body>
+<div class="admin-shell">
+    <aside th:replace="~{admin/frag :: sidebar('dashboard')}"></aside>
+    <div class="admin-area">
+        <header th:replace="~{admin/frag :: topbar('Dashboard')}"></header>
+        <section class="admin-content">
+
+<section class="stat-tiles">
+    <div class="tile"><strong th:text="${data['bookingsTotal']}">0</strong><span>bookings total</span><a th:href="@{/admin/bookings}">open →</a></div>
+    <div class="tile"><strong th:text="'$' + ${#numbers.formatDecimal(data['revenueMonth'], 1, 'COMMA', 0, 'POINT')}">$0</strong><span>revenue this month (verified)</span></div>
+    <div class="tile"><strong th:text="${data['bookingsMonth']}">0</strong><span>bookings this month</span></div>
+    <div class="tile tile-warn"><strong th:text="${data['pendingPayments']}">0</strong><span>payments to verify</span><a th:href="@{/admin/payments}">verify →</a></div>
+    <div class="tile tile-warn"><strong th:text="${data['newInquiries']}">0</strong><span>new inquiries</span><a th:href="@{/admin/inquiries}">open →</a></div>
+    <div class="tile tile-warn"><strong th:text="${data['pendingReviews']}">0</strong><span>reviews to moderate</span><a th:href="@{/admin/testimonials}">moderate →</a></div>
+    <div class="tile"><strong th:text="${data['packageCount']}">0</strong><span>active packages</span><a th:href="@{/admin/packages}">manage →</a></div>
+    <div class="tile"><strong th:text="${data['userCount']}">0</strong><span>registered users</span><a th:href="@{/admin/users}">open →</a></div>
+</section>
+
+<section class="admin-grid">
+    <div class="panel">
+        <h2>Bookings by status</h2>
+        <ul class="status-bars">
+            <li th:each="s : ${T(com.voyara.travel.entity.BookingStatus).values()}">
+                <span class="sb-label" th:text="${#strings.replace(s.name(), '_', ' ')}">STATUS</span>
+                <span class="sb-track"><span class="sb-fill" th:with="cnt=${data['bookings' + s.name()]}, total=${data['bookingsTotal'] > 0 ? data['bookingsTotal'] : 1}"
+                      th:style="|width:${cnt * 100 / total}%|"></span></span>
+                <strong th:text="${data['bookings' + s.name()]}">0</strong>
+            </li>
+        </ul>
+    </div>
+    <div class="panel">
+        <h2>Bookings, last 6 months</h2>
+        <div class="chart">
+            <div class="chart-col" th:each="point : ${data['monthlySeries']}">
+                <div class="chart-bar-track"><div class="chart-bar" th:style="|height:${point['count'] * 100 / point['max']}%|"></div></div>
+                <span class="chart-val" th:text="${point['count']}">0</span>
+                <span class="chart-label" th:text="${point['label']}">Jan 2026</span>
+            </div>
+        </div>
+    </div>
+    <div class="panel">
+        <h2>Top destinations</h2>
+        <ol class="top-list" th:if="${!#lists.isEmpty(data['topDestinations'])}">
+            <li th:each="row : ${data['topDestinations']}">
+                <span th:text="${row[0]}">Bali</span>
+                <strong th:text="${row[1]} + ' bookings'">3 bookings</strong>
+            </li>
+        </ol>
+        <p class="muted" th:if="${#lists.isEmpty(data['topDestinations'])}">No bookings yet.</p>
+    </div>
+    <div class="panel">
+        <h2>Latest bookings</h2>
+        <div class="table-wrap">
+            <table class="table">
+                <thead><tr><th>Reference</th><th>Package</th><th>Travelers</th><th>Total</th><th>Status</th></tr></thead>
+                <tbody>
+                <tr th:each="b : ${data['recentBookings']}">
+                    <td><a th:href="@{|/admin/bookings/${b.id}|}" th:text="${b.reference}">TA-2026-000000</a></td>
+                    <td th:text="${b.travelPackage.title}">Title</td>
+                    <td th:text="${b.travelersCount}">2</td>
+                    <td th:text="'$' + ${#numbers.formatDecimal(b.totalAmount, 1, 'COMMA', 0, 'POINT')}">$2,709</td>
+                    <td><span th:replace="~{fragments :: badge(${b.status.name()})}"></span></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(data['recentBookings'])}"><td colspan="5" class="muted">No bookings yet.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="panel">
+        <h2>Latest inquiries</h2>
+        <ul class="noti-list" th:if="${!#lists.isEmpty(data['recentInquiries'])}">
+            <li th:each="i : ${data['recentInquiries']}">
+                <div>
+                    <strong th:text="${i.name} + ' · ' + ${#strings.toLowerCase(i.type.name())}">Name</strong>
+                    <p th:text="${#strings.abbreviate(i.message, 90)}">Message</p>
+                </div>
+                <span class="muted small" th:text="${#temporals.format(i.createdAt, 'MMM d')}">Jan 1</span>
+            </li>
+        </ul>
+        <p class="muted" th:if="${#lists.isEmpty(data['recentInquiries'])}">No inquiries yet.</p>
+    </div>
+    <div class="panel">
+        <h2>Content pulse</h2>
+        <dl class="quote-lines">
+            <div><span>Destinations</span><span th:text="${data['destinationCount']}">10</span></div>
+            <div><span>Published stories</span><span th:text="${data['publishedPosts']}">5</span></div>
+            <div><span>Newsletter subscribers</span><span th:text="${data['subscriberCount']}">0</span></div>
+        </dl>
+        <div class="row-actions">
+            <a class="btn btn-outline btn-sm" th:href="@{/admin/packages/new}">+ New package</a>
+            <a class="btn btn-outline btn-sm" th:href="@{/admin/destinations/new}">+ New destination</a>
+            <a class="btn btn-outline btn-sm" th:href="@{/admin/blog/new}">+ New article</a>
+        </div>
+    </div>
+</section>
+
+        </section>
+    </div>
+</div>
+<script th:src="@{/js/main.js?v=2}" defer></script>
+</body>
+</html>

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- fragments only -->
+</head>
+<body>
+
+<!-- ============ HEAD ============ -->
+<th:block th:fragment="pageHead(title, description)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title} + ' - ' + ${site['siteName']}">Voyara</title>
+    <meta name="description" th:content="${description}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</th:block>
+
+<!-- ============ NAVBAR ============ -->
+<header th:fragment="navbar(active)" class="site-header">
+    <div class="nav-inner">
+        <a class="brand" th:href="@{/}" aria-label="Home">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/><path d="M16 8l-2.5 5.5L8 16l2.5-5.5L16 8z" fill="currentColor" stroke="none"/>
+            </svg>
+            <span th:text="${site['siteName']}">Voyara</span>
+        </a>
+        <button class="nav-burger" type="button" aria-label="Toggle menu" aria-expanded="false"
+                onclick="document.querySelector('.site-header').classList.toggle('nav-open')">
+            <span></span><span></span><span></span>
+        </button>
+        <nav class="nav-links" aria-label="Main navigation">
+            <a th:href="@{/destinations}" th:classappend="${active}=='destinations' ? 'is-active'">Destinations</a>
+            <a th:href="@{/packages}" th:classappend="${active}=='packages' ? 'is-active'">Packages</a>
+            <a th:href="@{/blog}" th:classappend="${active}=='blog' ? 'is-active'">Journal</a>
+            <a th:href="@{/about}" th:classappend="${active}=='about' ? 'is-active'">About</a>
+            <a th:href="@{/contact}" th:classappend="${active}=='contact' ? 'is-active'">Contact</a>
+        </nav>
+        <div class="nav-account" sec:authorize="isAuthenticated()">
+            <a class="nav-bell" th:href="@{/account}" aria-label="Notifications and account">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>
+                <span class="bell-dot" th:if="${unreadNotifications > 0}" th:text="${unreadNotifications}">1</span>
+            </a>
+            <div class="nav-drop">
+                <button class="nav-drop-btn" type="button" onclick="this.parentElement.classList.toggle('open')">
+                    <span sec:authentication="name">you@example.com</span>
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                </button>
+                <div class="nav-drop-menu">
+                    <a th:href="@{/account}">Dashboard</a>
+                    <a th:href="@{/account/bookings}">My bookings</a>
+                    <a th:href="@{/account/saved}">Saved trips</a>
+                    <a th:href="@{/account/profile}">Profile</a>
+                    <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">Admin panel</a>
+                    <form th:action="@{/logout}" method="post"><button type="submit" class="linklike">Sign out</button></form>
+                </div>
+            </div>
+        </div>
+        <div class="nav-auth" sec:authorize="isAnonymous()">
+            <a class="btn btn-ghost btn-sm" th:href="@{/login}">Sign in</a>
+            <a class="btn btn-primary btn-sm" th:href="@{/register}">Create account</a>
+        </div>
+    </div>
+</header>
+
+<!-- ============ FOOTER ============ -->
+<footer th:fragment="footer" class="site-footer">
+    <div class="footer-inner">
+        <div class="footer-col footer-brand">
+            <a class="brand" th:href="@{/}">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"/><path d="M16 8l-2.5 5.5L8 16l2.5-5.5L16 8z" fill="currentColor" stroke="none"/>
+                </svg>
+                <span th:text="${site['siteName']}">Voyara</span>
+            </a>
+            <p th:text="${site['tagline']}">Journeys, curated slowly.</p>
+            <p class="footer-note" th:text="${site['footerNote']}">Licensed & bonded tour operator.</p>
+            <div class="footer-social">
+                <a th:href="${site['instagramUrl']}" aria-label="Instagram" rel="noopener">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+                </a>
+                <a th:href="${site['facebookUrl']}" aria-label="Facebook" rel="noopener">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M15 3h-3a4 4 0 00-4 4v3H5v4h3v7h4v-7h3l1-4h-4V7a1 1 0 011-1h3z"/></svg>
+                </a>
+                <a th:href="${site['xUrl']}" aria-label="X" rel="noopener">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 4l16 16M20 4L4 20"/></svg>
+                </a>
+            </div>
+        </div>
+        <div class="footer-col">
+            <h4>Explore</h4>
+            <a th:href="@{/destinations}">Destinations</a>
+            <a th:href="@{/packages}">All packages</a>
+            <a th:href="@{/custom-trip}">Custom trips</a>
+            <a th:href="@{/blog}">Journal</a>
+        </div>
+        <div class="footer-col">
+            <h4>Support</h4>
+            <a th:href="@{/faqs}">FAQs</a>
+            <a th:href="@{/contact}">Contact us</a>
+            <a th:href="@{/about}">About us</a>
+            <a th:href="@{/account/bookings}" sec:authorize="isAuthenticated()">My bookings</a>
+            <a th:href="@{/login}" sec:authorize="isAnonymous()">Sign in</a>
+        </div>
+        <div class="footer-col footer-news">
+            <h4>Travel letter</h4>
+            <p>One considered email a month. Routes, seasons, quiet finds.</p>
+            <form th:action="@{/newsletter}" method="post" class="news-form">
+                <label class="sr-only" for="nl-email">Email address</label>
+                <input id="nl-email" type="email" name="email" placeholder="you@example.com" required>
+                <button class="btn btn-primary btn-sm" type="submit">Subscribe</button>
+            </form>
+            <p class="footer-contact">
+                <span th:text="${site['contactEmail']}">hello@voyara.travel</span><br>
+                <span th:text="${site['contactPhone']}">+1 (555) 014-2288</span>
+            </p>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <span th:text="|© ${#temporals.format(today, 'yyyy')} ${site['siteName']}. All rights reserved.|">© 2026 Voyara</span>
+        <span>Demo build · data is sample content · payments are verified manually, never simulated</span>
+    </div>
+</footer>
+
+<!-- ============ FLASH ALERTS ============ -->
+<div th:fragment="alerts" class="alerts" aria-live="polite">
+    <div class="alert alert-success" th:if="${success}" th:text="${success}">OK</div>
+    <div class="alert alert-error" th:if="${error}" th:text="${error}">Error</div>
+    <div class="alert alert-info" th:if="${info}" th:text="${info}">Info</div>
+</div>
+
+<!-- ============ PAGINATION ============ -->
+<nav th:fragment="pagination(page, baseUrl)" class="pagination" th:if="${page.totalPages > 1}" th:with="current=${page.number}">
+    <a th:if="${current > 0}" th:href="${baseUrl} + 'page=' + (${current} - 1)" rel="prev">Previous</a>
+    <span class="page-info" th:text="|Page ${current + 1} of ${page.totalPages}|">Page 1 of 1</span>
+    <a th:if="${current + 1 < page.totalPages}" th:href="${baseUrl} + 'page=' + (${current} + 1)" rel="next">Next</a>
+</nav>
+
+<!-- ============ CARDS ============ -->
+<article th:fragment="pkgCard(pkg)" class="pkg-card">
+    <a class="pkg-media" th:href="@{'/packages/' + ${pkg.slug}}">
+        <img th:if="${pkg.cardImageUrl != null}" th:src="${pkg.cardImageUrl}" th:alt="${pkg.title}" loading="lazy">
+        <div class="media-ph" th:if="${pkg.cardImageUrl == null}" aria-hidden="true"></div>
+        <span class="chip" th:text="${pkg.category.name}">Category</span>
+    </a>
+    <form th:action="@{|/account/saved/${pkg.id}|}" method="post" class="save-form" sec:authorize="isAuthenticated()">
+        <button class="save-btn" type="submit" aria-label="Save this trip" title="Save this trip">&#9825;</button>
+    </form>
+    <div class="pkg-body">
+        <h3><a th:href="@{'/packages/' + ${pkg.slug}}" th:text="${pkg.title}">Title</a></h3>
+        <p class="pkg-meta">
+            <span th:text="${pkg.destination.name}">Destination</span>
+            <span aria-hidden="true">·</span>
+            <span th:text="|${pkg.durationDays} days / ${pkg.durationNights} nights|">7 days / 6 nights</span>
+        </p>
+        <div class="pkg-foot">
+            <p class="price"><span>from</span> <strong th:text="'$' + ${#numbers.formatDecimal(pkg.basePrice, 1, 'COMMA', 2, 'POINT')}">$1,290.00</strong><span class="per"> / person</span></p>
+            <a class="btn btn-outline btn-sm" th:href="@{'/packages/' + ${pkg.slug}}">Details</a>
+        </div>
+    </div>
+</article>
+
+<article th:fragment="destCard(dest)" class="dest-card">
+    <a th:href="@{'/destinations/' + ${dest.slug}}">
+        <img th:if="${dest.cardImageUrl != null}" th:src="${dest.cardImageUrl}" th:alt="|${dest.name}, ${dest.country}|" loading="lazy">
+        <div class="media-ph" th:if="${dest.cardImageUrl == null}" aria-hidden="true"></div>
+        <div class="dest-overlay">
+            <h3 th:text="${dest.name}">Bali</h3>
+            <p th:text="${dest.country}">Indonesia</p>
+        </div>
+    </a>
+</article>
+
+<article th:fragment="blogCard(post)" class="blog-card">
+    <a class="blog-media" th:href="@{'/blog/' + ${post.slug}}">
+        <img th:if="${post.coverImageUrl != null}" th:src="${post.coverImageUrl}" th:alt="${post.title}" loading="lazy">
+        <div class="media-ph" th:if="${post.coverImageUrl == null}" aria-hidden="true"></div>
+    </a>
+    <div class="blog-body">
+        <p class="eyebrow">
+            <span th:if="${post.category != null && !post.category.isEmpty()}" th:text="${post.category}">Culture</span>
+            <span th:text="${#temporals.format(post.publishedAt != null ? post.publishedAt : post.createdAt.toLocalDate(), 'MMM d, yyyy')}">Jan 1, 2026</span>
+        </p>
+        <h3><a th:href="@{'/blog/' + ${post.slug}}" th:text="${post.title}">Title</a></h3>
+        <p th:text="${post.excerpt}">Excerpt</p>
+    </div>
+</article>
+
+<!-- ============ SMALL PARTS ============ -->
+<span th:fragment="stars(rating)" class="stars" th:with="r=${rating}" aria-label="|${r} out of 5 stars|">
+    <span th:each="i : ${#numbers.sequence(1, 5)}" th:classappend="${i <= r} ? 'on'">★</span>
+</span>
+
+<span th:fragment="badge(status)" th:class="'badge badge-' + ${#strings.toLowerCase(#strings.replace(status,'_','-'))}" th:text="${#strings.replace(status,'_',' ')}">STATUS</span>
+
+<ol th:fragment="timeline(status)" class="timeline" th:with="s=${status}">
+    <li th:class="${s.name() == 'PENDING' or s.name() == 'AWAITING_PAYMENT'} ? 'done' : (${s.name() == 'PENDING' or s.name() == 'AWAITING_PAYMENT' or s.name() == 'PAYMENT_SUBMITTED'} ? 'current')">
+        <span class="tl-dot"></span>Booking received
+    </li>
+    <li th:class="${s.name() == 'PAYMENT_SUBMITTED'} ? 'done current' : (${s.name() == 'CONFIRMED' or s.name() == 'COMPLETED'} ? 'done')">
+        <span class="tl-dot"></span>Payment submitted
+    </li>
+    <li th:class="${s.name() == 'CONFIRMED' or s.name() == 'COMPLETED'} ? 'done' : ''">
+        <span class="tl-dot"></span>Confirmed
+    </li>
+    <li th:class="${s.name() == 'COMPLETED'} ? 'done' : ''">
+        <span class="tl-dot"></span>Travelled
+    </li>
+</ol>
+
+</body>
+</html>

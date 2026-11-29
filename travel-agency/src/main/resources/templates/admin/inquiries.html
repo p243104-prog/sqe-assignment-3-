@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{admin/frag :: ahead('Inquiries')}"></th:block>
+</head>
+<body>
+<div class="admin-shell">
+    <aside th:replace="~{admin/frag :: sidebar('inquiries')}"></aside>
+    <div class="admin-area">
+        <header th:replace="~{admin/frag :: topbar('Inquiries')}"></header>
+        <section class="admin-content">
+            <form class="filter-bar" method="get" th:action="@{/admin/inquiries}">
+                <div class="field">
+                    <label for="i-type">Type</label>
+                    <select id="i-type" name="type" data-autosubmit>
+                        <option value="" th:selected="${type == ''}">All</option>
+                        <option th:each="t : ${types}" th:value="${t.name()}" th:text="${#strings.toLowerCase(t.name()).replace('_',' ')}"
+                                th:selected="${type == t.name()}">contact</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="i-status">Status</label>
+                    <select id="i-status" name="status" data-autosubmit>
+                        <option value="" th:selected="${status == ''}">All</option>
+                        <option th:each="s : ${statuses}" th:value="${s.name()}" th:text="${#strings.toLowerCase(s.name()).replace('_',' ')}"
+                                th:selected="${status == s.name()}">new</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" type="submit">Filter</button>
+            </form>
+
+            <div class="inquiry-grid">
+                <div class="panel inquiry-card" th:each="inq : ${page.content}">
+                    <div class="inq-head">
+                        <div>
+                            <strong th:text="${inq.name}">Name</strong>
+                            <span class="chip" th:text="${#strings.toLowerCase(inq.type.name()).replace('_',' ')}">contact</span>
+                            <span th:replace="~{fragments :: badge(${inq.status.name()})}"></span>
+                        </div>
+                        <span class="muted small" th:text="${#temporals.format(inq.createdAt, 'MMM d, yyyy HH:mm')}">Jan 1, 2026</span>
+                    </div>
+                    <p class="muted small" th:text="${inq.email + (inq.phone != null && !inq.phone.isEmpty() ? ' · ' + inq.phone : '')}">email</p>
+                    <p class="inq-subject" th:if="${inq.subject != null && !inq.subject.isEmpty()}"><strong th:text="${inq.subject}">Subject</strong></p>
+                    <div class="inq-meta" th:if="${inq.type.name() == 'CUSTOM_TRIP'}">
+                        <span th:if="${inq.destinationInterest != null && !inq.destinationInterest.isEmpty()}" class="chip" th:text="'wants: ' + ${inq.destinationInterest}">wants</span>
+                        <span th:if="${inq.travelDate != null}" class="muted small" th:text="'around ' + ${#temporals.format(inq.travelDate, 'MMM yyyy')}">when</span>
+                        <span th:if="${inq.partySize != null}" class="muted small" th:text="${inq.partySize} + ' travelers'">2 travelers</span>
+                        <span th:if="${inq.budgetRange != null && !inq.budgetRange.isEmpty()}" class="muted small" th:text="'budget ' + ${inq.budgetRange}">budget</span>
+                    </div>
+                    <p class="inq-msg" th:text="${inq.message}">Message</p>
+                    <form th:action="@{|/admin/inquiries/${inq.id}|}" method="post" class="inline-form inq-form">
+                        <div class="form-grid">
+                            <div class="field">
+                                <label>Status</label>
+                                <select name="status">
+                                    <option th:each="s : ${statuses}" th:value="${s.name()}" th:text="${#strings.toLowerCase(s.name()).replace('_',' ')}"
+                                            th:selected="${inq.status.name() == s.name()}">new</option>
+                                </select>
+                            </div>
+                            <div class="field grow">
+                                <label>Internal notes</label>
+                                <input type="text" name="adminNotes" th:value="${inq.adminNotes}" placeholder="internal notes...">
+                            </div>
+                        </div>
+                        <button class="btn btn-outline btn-sm" type="submit">Save</button>
+                        <a class="btn btn-ghost btn-sm" th:href="|mailto:${inq.email}|">Reply by email</a>
+                    </form>
+                </div>
+                <p class="muted panel" th:if="${#lists.isEmpty(page.content)}">No inquiries yet. Contact and custom-trip forms will appear here.</p>
+            </div>
+            <nav th:replace="fragments :: pagination(${page}, ${pageBase})"></nav>
+        </section>
+    </div>
+</div>
+<script th:src="@{/js/main.js?v=2}" defer></script>
+</body>
+</html>

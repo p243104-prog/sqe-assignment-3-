@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <th:block th:replace="~{fragments :: pageHead('Page not found', 'The page you were looking for does not exist.')}"></th:block>
+</head>
+<body>
+<header th:replace="~{fragments :: navbar('')}"></header>
+<main class="auth-wrap">
+    <div class="auth-card error-card">
+        <p class="eyebrow" th:text="${status != null} ? 'Error ' + ${status} : 'Error'">Error</p>
+        <h1 th:switch="${status}">
+            <span th:case="404">This route doesn't exist</span>
+            <span th:case="403">Not allowed</span>
+            <span th:case="*">Something went wrong</span>
+        </h1>
+        <p class="muted" th:switch="${status}">
+            <span th:case="404">The page you asked for is not on the map. Try the homepage or the packages list.</span>
+            <span th:case="403">You do not have access to this area with the current account.</span>
+            <span th:case="*">Our team has been notified. Please try again in a moment.</span>
+        </p>
+        <div class="cta-actions">
+            <a class="btn btn-primary" th:href="@{/}">Back home</a>
+            <a class="btn btn-outline" th:href="@{/packages}">Browse journeys</a>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+<script th:src="@{/js/main.js?v=2}" defer></script>
+</body>
+</html>

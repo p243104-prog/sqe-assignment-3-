@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{admin/frag :: ahead('Destinations')}"></th:block>
+</head>
+<body>
+<div class="admin-shell">
+    <aside th:replace="~{admin/frag :: sidebar('destinations')}"></aside>
+    <div class="admin-area">
+        <header th:replace="~{admin/frag :: topbar('Destinations')}"></header>
+        <section class="admin-content">
+            <div class="row-actions between">
+                <p class="muted"><strong th:text="${page.totalElements}">0</strong> destinations</p>
+                <a class="btn btn-primary" th:href="@{/admin/destinations/new}">+ New destination</a>
+            </div>
+            <div class="table-wrap panel">
+                <table class="table">
+                    <thead><tr><th></th><th>Name</th><th>Country</th><th>Featured</th><th>Visible</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="d : ${page.content}">
+                        <td class="thumb-cell">
+                            <img th:if="${d.cardImageUrl != null}" th:src="${d.cardImageUrl}" th:alt="${d.name}">
+                            <div class="media-ph" th:if="${d.cardImageUrl == null}"></div>
+                        </td>
+                        <td><strong th:text="${d.name}">Bali</strong></td>
+                        <td th:text="${d.country}">Indonesia</td>
+                        <td><span class="chip" th:if="${d.featured}">featured</span><span class="muted" th:if="${!d.featured}">-</span></td>
+                        <td><span th:replace="~{fragments :: badge(${d.active ? 'ACTIVE' : 'CANCELLED'})}"></span></td>
+                        <td class="ta-right row-actions">
+                            <a class="btn btn-outline btn-sm" th:href="@{|/admin/destinations/${d.id}/edit|}">Edit</a>
+                            <form th:action="@{|/admin/destinations/${d.id}/toggle|}" method="post">
+                                <button class="btn btn-ghost btn-sm" type="submit" th:text="${d.active ? 'Hide' : 'Show'}">Toggle</button>
+                            </form>
+                            <form th:action="@{|/admin/destinations/${d.id}/delete|}" method="post">
+                                <button class="btn btn-danger btn-sm" type="submit" data-confirm="Delete this destination? This cannot be undone if it has no packages.">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(page.content)}"><td colspan="6" class="muted">No destinations yet.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <nav th:replace="fragments :: pagination(${page}, ${pageBase})"></nav>
+        </section>
+    </div>
+</div>
+<script th:src="@{/js/main.js?v=2}" defer></script>
+</body>
+</html>

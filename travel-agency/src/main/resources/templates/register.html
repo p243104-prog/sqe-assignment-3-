@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <th:block th:replace="~{fragments :: pageHead('Create your account', 'Join Voyara to book journeys, save trips and follow your bookings in real time.')}"></th:block>
+</head>
+<body class="auth-page">
+<header th:replace="~{fragments :: navbar('auth')}"></header>
+<main class="auth-wrap">
+    <div class="auth-card">
+        <h1>Create your account</h1>
+        <p class="muted">Bookings, saved trips and live status - all in one place.</p>
+        <div class="alert alert-error" th:if="${error}" th:text="${error}">Error</div>
+        <form th:action="@{/register}" th:object="${form}" method="post">
+            <div class="field">
+                <label for="r-name">Full name</label>
+                <input id="r-name" type="text" th:field="*{fullName}" required>
+                <p class="field-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}">Required</p>
+            </div>
+            <div class="field">
+                <label for="r-email">Email</label>
+                <input id="r-email" type="email" th:field="*{email}" autocomplete="email" required>
+                <p class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Required</p>
+            </div>
+            <div class="field">
+                <label for="r-phone">Phone (optional)</label>
+                <input id="r-phone" type="tel" th:field="*{phone}">
+            </div>
+            <div class="field">
+                <label for="r-pass">Password (min. 8 characters)</label>
+                <input id="r-pass" type="password" th:field="*{password}" autocomplete="new-password" required>
+                <p class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}">Too short</p>
+            </div>
+            <div class="field">
+                <label for="r-pass2">Confirm password</label>
+                <input id="r-pass2" type="password" th:field="*{confirmPassword}" autocomplete="new-password" required>
+            </div>
+            <button class="btn btn-primary btn-block btn-lg" type="submit">Create account</button>
+        </form>
+        <p class="auth-alt">Already have an account? <a th:href="@{/login}">Sign in</a></p>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+<script th:src="@{/js/main.js?v=2}" defer></script>
+</body>
+</html>

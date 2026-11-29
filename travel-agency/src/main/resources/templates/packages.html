@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <th:block th:replace="~{fragments :: pageHead('All travel packages', 'Search and filter every Voyara journey by destination, style of travel and price.')}"></th:block>
+</head>
+<body>
+<header th:replace="~{fragments :: navbar('packages')}"></header>
+<main>
+    <div th:replace="~{fragments :: alerts}"></div>
+    <section class="page-hero">
+        <div class="container">
+            <p class="eyebrow">Packages</p>
+            <h1>Every journey, one list</h1>
+            <p class="lede">Small-group departures with fixed dates, real seat counts and server-verified prices.</p>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <form class="filter-bar" method="get" th:action="@{/packages}" aria-label="Filter packages">
+                <div class="field grow">
+                    <label for="f-q">Search</label>
+                    <input id="f-q" type="search" name="q" th:value="${q}" placeholder="Kyoto, safari, coast...">
+                </div>
+                <div class="field">
+                    <label for="f-dest">Destination</label>
+                    <select id="f-dest" name="destination" data-autosubmit>
+                        <option value="">All</option>
+                        <option th:each="d : ${destinations}" th:value="${d.slug}" th:selected="${d.slug == destinationSel}" th:text="${d.name}">Bali</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="f-cat">Style</label>
+                    <select id="f-cat" name="category" data-autosubmit>
+                        <option value="">All</option>
+                        <option th:each="c : ${categories}" th:value="${c.slug}" th:selected="${c.slug == categorySel}" th:text="${c.name}">Adventure</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="f-sort">Sort</label>
+                    <select id="f-sort" name="sort" data-autosubmit>
+                        <option value="" th:selected="${sortSel == ''}">Newest</option>
+                        <option value="price_asc" th:selected="${sortSel == 'price_asc'}">Price: low to high</option>
+                        <option value="price_desc" th:selected="${sortSel == 'price_desc'}">Price: high to low</option>
+                        <option value="duration" th:selected="${sortSel == 'duration'}">Shortest first</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" type="submit">Apply</button>
+            </form>
+
+            <p class="result-count">
+                <strong th:text="${packages.totalElements}">10</strong> journeys found
+            </p>
+
+            <div class="grid grid-pkg" th:if="${!#lists.isEmpty(packages.content)}">
+                <th:block th:each="p : ${packages.content}">
+                    <article th:replace="~{fragments :: pkgCard(${p})}"></article>
+                </th:block>
+            </div>
+            <div class="empty-state" th:if="${#lists.isEmpty(packages.content)}">
+                <h2>Nothing matches those filters</h2>
+                <p>Try a broader search, or ask us to build it as a <a th:href="@{/custom-trip}">custom trip</a>.</p>
+            </div>
+
+            <nav th:replace="fragments :: pagination(${packages}, ${pageBase})"></nav>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+<script th:src="@{/js/main.js?v=2}" defer></script>
+</body>
+</html>

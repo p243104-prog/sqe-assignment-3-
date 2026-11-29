@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{admin/frag :: ahead('Reviews')}"></th:block>
+</head>
+<body>
+<div class="admin-shell">
+    <aside th:replace="~{admin/frag :: sidebar('testimonials')}"></aside>
+    <div class="admin-area">
+        <header th:replace="~{admin/frag :: topbar('Reviews')}"></header>
+        <section class="admin-content">
+            <p class="muted"><strong th:text="${page.totalElements}">0</strong> reviews · pending moderation shown with badge</p>
+            <div class="table-wrap panel">
+                <table class="table">
+                    <thead><tr><th>Author</th><th>Rating</th><th>Review</th><th>Status</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="t : ${page.content}">
+                        <td>
+                            <strong th:text="${t.authorName}">Name</strong><br>
+                            <small class="muted" th:text="${t.authorLocation == null || t.authorLocation.isEmpty() ? '-' : t.authorLocation}">-</small><br>
+                            <small class="muted" th:if="${t.booking != null}"><a th:href="@{|/admin/bookings/${t.booking.id}|}" th:text="${t.booking.reference}">TA</a></small>
+                        </td>
+                        <td><span th:replace="~{fragments :: stars(${t.rating})}"></span></td>
+                        <td class="review-cell" th:text="${#strings.abbreviate(t.content, 140)}">Content</td>
+                        <td><span th:replace="~{fragments :: badge(${t.approved ? 'CONFIRMED' : 'PENDING'})}"></span></td>
+                        <td class="ta-right row-actions">
+                            <form th:action="@{|/admin/testimonials/${t.id}/approve|}" method="post" th:if="${!t.approved}">
+                                <input type="hidden" name="value" value="true">
+                                <button class="btn btn-primary btn-sm" type="submit">Publish</button>
+                            </form>
+                            <form th:action="@{|/admin/testimonials/${t.id}/approve|}" method="post" th:if="${t.approved}">
+                                <input type="hidden" name="value" value="false">
+                                <button class="btn btn-ghost btn-sm" type="submit">Unpublish</button>
+                            </form>
+                            <form th:action="@{|/admin/testimonials/${t.id}/delete|}" method="post">
+                                <button class="btn btn-danger btn-sm" type="submit" data-confirm="Delete this review permanently?">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(page.content)}"><td colspan="5" class="muted">No reviews yet.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <nav th:replace="fragments :: pagination(${page}, ${pageBase})"></nav>
+        </section>
+    </div>
+</div>
+<script th:src="@{/js/main.js?v=2}" defer></script>
+</body>
+</html>

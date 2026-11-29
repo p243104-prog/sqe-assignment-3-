@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{admin/frag :: ahead('Subscribers')}"></th:block>
+</head>
+<body>
+<div class="admin-shell">
+    <aside th:replace="~{admin/frag :: sidebar('subscribers')}"></aside>
+    <div class="admin-area">
+        <header th:replace="~{admin/frag :: topbar('Newsletter subscribers')}"></header>
+        <section class="admin-content">
+            <div class="table-wrap panel">
+                <table class="table">
+                    <thead><tr><th>Email</th><th>Subscribed</th><th>Active</th></tr></thead>
+                    <tbody>
+                    <tr th:each="s : ${page.content}">
+                        <td th:text="${s.email}">email</td>
+                        <td th:text="${#temporals.format(s.createdAt, 'MMM d, yyyy')}">Jan 1, 2026</td>
+                        <td><span th:replace="~{fragments :: badge(${s.active ? 'CONFIRMED' : 'CANCELLED'})}"></span></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(page.content)}"><td colspan="3" class="muted">No subscribers yet.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <nav th:replace="fragments :: pagination(${page}, ${pageBase})"></nav>
+        </section>
+    </div>
+</div>
+<script th:src="@{/js/main.js?v=2}" defer></script>
+</body>
+</html>

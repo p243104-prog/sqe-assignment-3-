@@ -70,6 +70,7 @@ Copy `tests/whitebox/BookingServiceQuoteWhiteBoxTest.java` into `src/test/java/c
 ```bash
 mvn test -Dtest=BookingServiceQuoteWhiteBoxTest
 ```
+Automated test scripts execute against Chrome and output execution logs plus `.png` screenshots.
 
 ### 3. Run Selenium WebDriver Tests (Task 4)
 ```bash

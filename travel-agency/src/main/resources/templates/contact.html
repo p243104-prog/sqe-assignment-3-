@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <th:block th:replace="~{fragments :: pageHead('Contact us', 'Questions about a journey, a booking or a custom route? The Voyara team replies within one business day.')}"></th:block>
+</head>
+<body>
+<header th:replace="~{fragments :: navbar('contact')}"></header>
+<main>
+    <div th:replace="~{fragments :: alerts}"></div>
+    <section class="page-hero">
+        <div class="container">
+            <p class="eyebrow">Contact</p>
+            <h1>Talk to a human</h1>
+            <p class="lede">Real people, one business day, no ticket numbers.</p>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container split">
+            <div class="split-main">
+                <form th:action="@{/contact}" th:object="${form}" method="post" class="card-form">
+                    <div class="alert alert-error" th:if="${error}" th:text="${error}">Error</div>
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="ct-name">Your name</label>
+                            <input id="ct-name" type="text" th:field="*{name}" required>
+                            <p class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Required</p>
+                        </div>
+                        <div class="field">
+                            <label for="ct-email">Email</label>
+                            <input id="ct-email" type="email" th:field="*{email}" required>
+                            <p class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Required</p>
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="ct-phone">Phone (optional)</label>
+                            <input id="ct-phone" type="tel" th:field="*{phone}">
+                        </div>
+                        <div class="field grow">
+                            <label for="ct-subject">Subject</label>
+                            <input id="ct-subject" type="text" th:field="*{subject}" placeholder="Booking TA-2026-000000, itinerary question...">
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="ct-msg">Message</label>
+                        <textarea id="ct-msg" rows="6" th:field="*{message}" required></textarea>
+                        <p class="field-error" th:if="${#fields.hasErrors('message')}" th:errors="*{message}">Required</p>
+                    </div>
+                    <button class="btn btn-primary btn-lg" type="submit">Send message</button>
+                </form>
+            </div>
+            <aside class="split-side">
+                <div class="fact-card">
+                    <h3>Reach us directly</h3>
+                    <dl class="quote-lines">
+                        <div><span>Email</span><span th:text="${site['contactEmail']}">hello@voyara.travel</span></div>
+                        <div><span>Phone</span><span th:text="${site['contactPhone']}">+1 (555) 014-2288</span></div>
+                        <div><span>Office</span><span th:text="${site['contactAddress']}">14 Harbour Lane</span></div>
+                        <div><span>Hours</span><span>Mon-Fri, 9:00-18:00 ET</span></div>
+                    </dl>
+                    <a class="btn btn-outline btn-block" th:href="@{/faqs}">Read the FAQs first</a>
+                </div>
+            </aside>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+<script th:src="@{/js/main.js?v=2}" defer></script>
+</body>
+</html>

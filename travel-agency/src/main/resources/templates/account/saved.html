@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <th:block th:replace="~{fragments :: pageHead('Saved trips', 'Journeys you saved for later.')}"></th:block>
+</head>
+<body>
+<header th:replace="~{fragments :: navbar('account')}"></header>
+<main>
+    <div th:replace="~{fragments :: alerts}"></div>
+    <section class="page-hero">
+        <div class="container">
+            <p class="eyebrow">Your account</p>
+            <h1>Saved trips</h1>
+        </div>
+    </section>
+    <section class="section">
+        <div class="container">
+            <div class="grid grid-pkg" th:if="${!#lists.isEmpty(saved)}">
+                <th:block th:each="s : ${saved}">
+                    <article th:replace="~{fragments :: pkgCard(${s.travelPackage})}"></article>
+                </th:block>
+            </div>
+            <div class="empty-state" th:if="${#lists.isEmpty(saved)}">
+                <h2>Nothing saved yet</h2>
+                <p>Tap "Save" on any journey and it will wait for you here.</p>
+                <a class="btn btn-primary" th:href="@{/packages}">Browse journeys</a>
+            </div>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+<script th:src="@{/js/main.js?v=2}" defer></script>
+</body>
+</html>

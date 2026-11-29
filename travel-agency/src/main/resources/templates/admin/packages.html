@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{admin/frag :: ahead('Packages')}"></th:block>
+</head>
+<body>
+<div class="admin-shell">
+    <aside th:replace="~{admin/frag :: sidebar('packages')}"></aside>
+    <div class="admin-area">
+        <header th:replace="~{admin/frag :: topbar('Packages')}"></header>
+        <section class="admin-content">
+            <div class="row-actions between">
+                <p class="muted"><strong th:text="${page.totalElements}">0</strong> packages</p>
+                <a class="btn btn-primary" th:href="@{/admin/packages/new}">+ New package</a>
+            </div>
+            <div class="table-wrap panel">
+                <table class="table">
+                    <thead><tr><th></th><th>Title</th><th>Destination</th><th>Category</th><th>Price</th><th>Flags</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="p : ${page.content}">
+                        <td class="thumb-cell">
+                            <img th:if="${p.cardImageUrl != null}" th:src="${p.cardImageUrl}" th:alt="${p.title}">
+                            <div class="media-ph" th:if="${p.cardImageUrl == null}"></div>
+                        </td>
+                        <td><strong><a th:href="@{'/packages/' + ${p.slug}}" th:text="${p.title}">Title</a></strong></td>
+                        <td th:text="${p.destination.name}">Bali</td>
+                        <td th:text="${p.category.name}">Culture</td>
+                        <td th:text="'$' + ${#numbers.formatDecimal(p.basePrice, 1, 'COMMA', 0, 'POINT')}">$1,290</td>
+                        <td>
+                            <span class="chip" th:if="${p.featured}">featured</span>
+                            <span th:replace="~{fragments :: badge(${p.active ? 'CONFIRMED' : 'CANCELLED'})}"></span>
+                        </td>
+                        <td class="ta-right row-actions">
+                            <a class="btn btn-outline btn-sm" th:href="@{|/admin/packages/${p.id}/edit|}">Edit</a>
+                            <form th:action="@{|/admin/packages/${p.id}/toggle|}" method="post">
+                                <button class="btn btn-ghost btn-sm" type="submit" th:text="${p.active ? 'Hide' : 'Show'}">Toggle</button>
+                            </form>
+                            <form th:action="@{|/admin/packages/${p.id}/delete|}" method="post">
+                                <button class="btn btn-danger btn-sm" type="submit" data-confirm="Delete this package? Packages with bookings cannot be deleted - hide them instead.">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(page.content)}"><td colspan="7" class="muted">No packages yet.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <nav th:replace="fragments :: pagination(${page}, ${pageBase})"></nav>
+        </section>
+    </div>
+</div>
+<script th:src="@{/js/main.js?v=2}" defer></script>
+</body>
+</html>

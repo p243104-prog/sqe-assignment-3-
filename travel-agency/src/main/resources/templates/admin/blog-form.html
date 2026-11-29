@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{admin/frag :: ahead(${form.id != null} ? 'Edit article' : 'New article')}"></th:block>
+</head>
+<body>
+<div class="admin-shell">
+    <aside th:replace="~{admin/frag :: sidebar('blog')}"></aside>
+    <div class="admin-area">
+        <header th:replace="~{admin/frag :: topbar(${form.id != null} ? 'Edit article' : 'New article')}"></header>
+        <section class="admin-content">
+            <form th:action="@{/admin/blog}" th:object="${form}" method="post" class="panel card-form">
+                <input type="hidden" th:field="*{id}">
+                <div class="alert alert-error" th:if="${error}" th:text="${error}">Error</div>
+                <div class="form-grid">
+                    <div class="field grow">
+                        <label for="bp-title">Title</label>
+                        <input id="bp-title" type="text" th:field="*{title}" required>
+                        <p class="field-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}">Required</p>
+                    </div>
+                    <div class="field">
+                        <label for="bp-slug">Slug (blank = from title)</label>
+                        <input id="bp-slug" type="text" th:field="*{slug}">
+                    </div>
+                </div>
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="bp-cat">Category</label>
+                        <input id="bp-cat" type="text" th:field="*{category}" placeholder="Culture, Adventure...">
+                    </div>
+                    <div class="field">
+                        <label for="bp-author">Author name</label>
+                        <input id="bp-author" type="text" th:field="*{authorName}" required>
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="bp-excerpt">Excerpt (shown on cards)</label>
+                    <textarea id="bp-excerpt" rows="2" th:field="*{excerpt}" required></textarea>
+                </div>
+                <div class="field">
+                    <label for="bp-cover">Cover image URL (wide)</label>
+                    <input id="bp-cover" type="url" th:field="*{coverImageUrl}">
+                </div>
+                <div class="field">
+                    <label for="bp-content">Content (HTML allowed: &lt;p&gt;, &lt;h3&gt;, &lt;ul&gt;, &lt;li&gt;)</label>
+                    <textarea id="bp-content" rows="12" th:field="*{content}" required></textarea>
+                </div>
+                <label class="check"><input type="checkbox" th:field="*{published}"> Published</label>
+                <div class="row-actions">
+                    <button class="btn btn-primary" type="submit">Save article</button>
+                    <a class="btn btn-ghost" th:href="@{/admin/blog}">Cancel</a>
+                </div>
+            </form>
+        </section>
+    </div>
+</div>
+<script th:src="@{/js/main.js?v=2}" defer></script>
+</body>
+</html>

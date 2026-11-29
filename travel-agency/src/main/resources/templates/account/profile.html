@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <th:block th:replace="~{fragments :: pageHead('Profile & security', 'Update your details and password.')}"></th:block>
+</head>
+<body>
+<header th:replace="~{fragments :: navbar('account')}"></header>
+<main>
+    <div th:replace="~{fragments :: alerts}"></div>
+    <section class="page-hero">
+        <div class="container">
+            <p class="eyebrow">Your account</p>
+            <h1>Profile & security</h1>
+        </div>
+    </section>
+    <section class="section">
+        <div class="container split">
+            <div class="split-main">
+                <div class="fact-card">
+                    <h3>Personal details</h3>
+                    <form th:action="@{/account/profile}" th:object="${profileForm}" method="post" class="card-form">
+                        <div class="form-grid">
+                            <div class="field">
+                                <label for="pf-name">Full name</label>
+                                <input id="pf-name" type="text" th:field="*{fullName}" required>
+                            </div>
+                            <div class="field">
+                                <label for="pf-phone">Phone</label>
+                                <input id="pf-phone" type="tel" th:field="*{phone}">
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" type="submit">Save changes</button>
+                    </form>
+                </div>
+                <div class="fact-card">
+                    <h3>Change password</h3>
+                    <form th:action="@{/account/password}" th:object="${passwordForm}" method="post" class="card-form">
+                        <div class="field">
+                            <label for="pw-current">Current password</label>
+                            <input id="pw-current" type="password" th:field="*{currentPassword}" autocomplete="current-password" required>
+                        </div>
+                        <div class="form-grid">
+                            <div class="field">
+                                <label for="pw-new">New password</label>
+                                <input id="pw-new" type="password" th:field="*{newPassword}" autocomplete="new-password" required>
+                            </div>
+                            <div class="field">
+                                <label for="pw-confirm">Confirm new password</label>
+                                <input id="pw-confirm" type="password" th:field="*{confirmPassword}" autocomplete="new-password" required>
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" type="submit">Update password</button>
+                    </form>
+                </div>
+            </div>
+            <aside class="split-side">
+                <div class="fact-card">
+                    <h3>Account</h3>
+                    <dl class="quote-lines">
+                        <div><span>Email</span><span th:text="${user.email}">you@example.com</span></div>
+                        <div><span>Role</span><span th:text="${user.role.name}">USER</span></div>
+                        <div><span>Member since</span><span th:text="${#temporals.format(user.createdAt, 'MMM d, yyyy')}">Jan 1, 2026</span></div>
+                    </dl>
+                    <a class="btn btn-outline btn-block" th:href="@{/account/bookings}">My bookings</a>
+                </div>
+            </aside>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+<script th:src="@{/js/main.js?v=2}" defer></script>
+</body>
+</html>

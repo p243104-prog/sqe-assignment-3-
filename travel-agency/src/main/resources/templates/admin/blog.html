@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{admin/frag :: ahead('Journal')}"></th:block>
+</head>
+<body>
+<div class="admin-shell">
+    <aside th:replace="~{admin/frag :: sidebar('blog')}"></aside>
+    <div class="admin-area">
+        <header th:replace="~{admin/frag :: topbar('Journal')}"></header>
+        <section class="admin-content">
+            <div class="row-actions between">
+                <p class="muted"><strong th:text="${page.totalElements}">0</strong> articles</p>
+                <a class="btn btn-primary" th:href="@{/admin/blog/new}">+ New article</a>
+            </div>
+            <div class="table-wrap panel">
+                <table class="table">
+                    <thead><tr><th>Title</th><th>Category</th><th>Author</th><th>Published</th><th>Views</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="p : ${page.content}">
+                        <td><strong><a th:href="@{'/blog/' + ${p.slug}}" th:text="${p.title}">Title</a></strong><br>
+                            <small class="muted" th:text="${p.slug}">slug</small></td>
+                        <td th:text="${p.category == null || p.category.isEmpty() ? '-' : p.category}">Culture</td>
+                        <td th:text="${p.authorName}">Author</td>
+                        <td>
+                            <span th:replace="~{fragments :: badge(${p.published ? 'CONFIRMED' : 'PENDING'})}"></span><br>
+                            <small class="muted" th:if="${p.publishedAt != null}" th:text="${#temporals.format(p.publishedAt, 'MMM d, yyyy')}">Jan 1, 2026</small>
+                        </td>
+                        <td th:text="${p.views}">12</td>
+                        <td class="ta-right row-actions">
+                            <a class="btn btn-outline btn-sm" th:href="@{|/admin/blog/${p.id}/edit|}">Edit</a>
+                            <form th:action="@{|/admin/blog/${p.id}/toggle|}" method="post">
+                                <button class="btn btn-ghost btn-sm" type="submit" th:text="${p.published ? 'Unpublish' : 'Publish'}">Toggle</button>
+                            </form>
+                            <form th:action="@{|/admin/blog/${p.id}/delete|}" method="post">
+                                <button class="btn btn-danger btn-sm" type="submit" data-confirm="Delete this article permanently?">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(page.content)}"><td colspan="6" class="muted">No articles yet.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <nav th:replace="fragments :: pagination(${page}, ${pageBase})"></nav>
+        </section>
+    </div>
+</div>
+<script th:src="@{/js/main.js?v=2}" defer></script>
+</body>
+</html>

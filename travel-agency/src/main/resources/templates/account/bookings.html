@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <th:block th:replace="~{fragments :: pageHead('My bookings', 'Every Voyara booking you made, with live status.')}"></th:block>
+</head>
+<body>
+<header th:replace="~{fragments :: navbar('account')}"></header>
+<main>
+    <div th:replace="~{fragments :: alerts}"></div>
+    <section class="page-hero">
+        <div class="container">
+            <p class="eyebrow">Your account</p>
+            <h1>My bookings</h1>
+        </div>
+    </section>
+    <section class="section">
+        <div class="container">
+            <div class="empty-state" th:if="${#lists.isEmpty(bookings.content)}">
+                <h2>No bookings yet</h2>
+                <p>When you book a journey it will appear here with live status and payment details.</p>
+                <a class="btn btn-primary" th:href="@{/packages}">Browse journeys</a>
+            </div>
+            <div class="table-wrap card-table" th:if="${!#lists.isEmpty(bookings.content)}">
+                <table class="table">
+                    <thead>
+                    <tr><th>Reference</th><th>Journey</th><th>Departure</th><th>Travelers</th><th>Total</th><th>Status</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="b : ${bookings.content}">
+                        <td><a th:href="@{|/booking/${b.reference}|}" th:text="${b.reference}">TA-2026-000000</a></td>
+                        <td th:text="${b.travelPackage.title}">Title</td>
+                        <td th:text="${#temporals.format(b.departure.startDate, 'MMM d, yyyy')}">Jan 12, 2026</td>
+                        <td th:text="${b.travelersCount}">2</td>
+                        <td th:text="'$' + ${#numbers.formatDecimal(b.totalAmount, 1, 'COMMA', 2, 'POINT')}">$2,709.00</td>
+                        <td><span th:replace="~{fragments :: badge(${b.status.name()})}"></span></td>
+                        <td class="ta-right"><a class="btn btn-outline btn-sm" th:href="@{|/booking/${b.reference}|}">Open</a></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <nav th:replace="fragments :: pagination(${bookings}, ${pageBase})"></nav>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+<script th:src="@{/js/main.js?v=2}" defer></script>
+</body>
+</html>

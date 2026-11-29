@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <th:block th:replace="~{fragments :: pageHead('About us', 'Voyara is a small travel studio: real guides, honest prices, and journeys built to be remembered.')}"></th:block>
+</head>
+<body>
+<header th:replace="~{fragments :: navbar('about')}"></header>
+<main>
+    <div th:replace="~{fragments :: alerts}"></div>
+    <section class="page-hero">
+        <div class="container">
+            <p class="eyebrow">About</p>
+            <h1>A travel studio, not a marketplace</h1>
+            <p class="lede">We build every route ourselves, work with guides we know by name, and price trips the way we would want to be sold to.</p>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container split">
+            <div class="split-main prose">
+                <p>Voyara started with a simple frustration: the same ten packages resold a thousand times, with photos that lie and support that disappears the moment your card is charged.</p>
+                <p>So we inverted the model. Every destination on this site is operated by our own team or by partner guides we work with year after year. Departures show live seat counts. Prices are computed on our servers and locked at booking. Payments are verified by a human with our bank - never "simulated".</p>
+                <p>Roughly a third of our travelers arrive with a blank page and ask us to build something personal. That is the work we love most: the custom trip studio answers within 72 hours with an honest sketch, including the parts that are not worth your money.</p>
+            </div>
+            <aside class="split-side">
+                <div class="fact-card">
+                    <h3>The short version</h3>
+                    <dl class="quote-lines">
+                        <div><span>Founded</span><span>2019</span></div>
+                        <div><span>Offices</span><span>New York · Lisbon</span></div>
+                        <div><span>Guides</span><span>24 licensed locals</span></div>
+                        <div><span>Repeat travelers</span><span>61% in 2026</span></div>
+                    </dl>
+                </div>
+            </aside>
+        </div>
+    </section>
+
+    <section class="section section-alt">
+        <div class="container">
+            <div class="section-head">
+                <div>
+                    <p class="eyebrow">How we work</p>
+                    <h2>Four promises we can actually keep</h2>
+                </div>
+            </div>
+            <div class="grid grid-4">
+                <div class="value-card">
+                    <h3>Plan</h3>
+                    <p>Routes designed by people who walked them. We test every hotel bed and every bus transfer.</p>
+                </div>
+                <div class="value-card">
+                    <h3>Book</h3>
+                    <p>Real availability, server-verified prices, no card required to reserve your seats.</p>
+                </div>
+                <div class="value-card">
+                    <h3>Travel</h3>
+                    <p>Licensed local guides, small groups, and a direct line to us the whole way.</p>
+                </div>
+                <div class="value-card">
+                    <h3>Return</h3>
+                    <p>Honest post-trip reviews - moderated, unedited, including the 4-star ones.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta-band">
+        <div>
+            <h2>Ready when you are</h2>
+            <p>Browse the catalog or start from a blank page - both lead somewhere good.</p>
+        </div>
+        <div class="cta-actions">
+            <a class="btn btn-primary btn-lg" th:href="@{/packages}">Browse journeys</a>
+            <a class="btn btn-outline-light btn-lg" th:href="@{/custom-trip}">Custom trip</a>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+<script th:src="@{/js/main.js?v=2}" defer></script>
+</body>
+</html>

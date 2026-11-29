@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <th:block th:replace="~{fragments :: pageHead('Your dashboard', 'Your Voyara bookings, notifications and saved trips.')}"></th:block>
+</head>
+<body>
+<header th:replace="~{fragments :: navbar('account')}"></header>
+<main>
+    <div th:replace="~{fragments :: alerts}"></div>
+    <section class="page-hero">
+        <div class="container">
+            <p class="eyebrow">Your account</p>
+            <h1 th:text="'Hello, ' + ${user.fullName}">Hello, Alex</h1>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <div class="tiles">
+                <div class="tile">
+                    <strong th:text="${bookingCount}">0</strong>
+                    <span>bookings</span>
+                    <a th:href="@{/account/bookings}">View all →</a>
+                </div>
+                <div class="tile">
+                    <strong th:text="${savedCount}">0</strong>
+                    <span>saved trips</span>
+                    <a th:href="@{/account/saved}">View all →</a>
+                </div>
+                <div class="tile">
+                    <strong th:text="${unreadNotifications}">0</strong>
+                    <span>unread notifications</span>
+                    <form th:action="@{/account/notifications/read}" method="post" th:if="${unreadNotifications > 0}">
+                        <button class="linklike" type="submit">Mark all read</button>
+                    </form>
+                </div>
+                <div class="tile tile-admin" sec:authorize="hasRole('ADMIN')">
+                    <strong>Admin</strong>
+                    <span>you manage this site</span>
+                    <a th:href="@{/admin}">Open panel →</a>
+                </div>
+            </div>
+
+            <div class="dash-grid">
+                <div class="dash-col">
+                    <div class="fact-card next-trip" th:if="${nextTrip != null}">
+                        <h3>Next trip</h3>
+                        <p class="trip-line">
+                            <strong><a th:href="@{|/booking/${nextTrip.reference}|}" th:text="${nextTrip.travelPackage.title}">Title</a></strong>
+                            <span class="muted" th:text="${#temporals.format(nextTrip.departure.startDate, 'EEEE, MMMM d, yyyy')}">Monday, March 2, 2026</span>
+                            <span class="muted" th:text="${nextTrip.travelersCount} + ' traveler(s) · ' + ${nextTrip.travelPackage.destination.name}">2 travelers · Bali</span>
+                        </p>
+                    </div>
+
+                    <div class="fact-card">
+                        <h3>Recent bookings</h3>
+                        <div class="empty-inline" th:if="${#lists.isEmpty(recentBookings)}">
+                            <p class="muted">No bookings yet. <a th:href="@{/packages}">Find a journey →</a></p>
+                        </div>
+                        <div class="table-wrap" th:if="${!#lists.isEmpty(recentBookings)}">
+                            <table class="table">
+                                <thead><tr><th>Reference</th><th>Trip</th><th>Departure</th><th>Status</th></tr></thead>
+                                <tbody>
+                                <tr th:each="b : ${recentBookings}">
+                                    <td><a th:href="@{|/booking/${b.reference}|}" th:text="${b.reference}">TA-2026-000000</a></td>
+                                    <td th:text="${b.travelPackage.title}">Title</td>
+                                    <td th:text="${#temporals.format(b.departure.startDate, 'MMM d, yyyy')}">Jan 12, 2026</td>
+                                    <td><span th:replace="~{fragments :: badge(${b.status.name()})}"></span></td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dash-col">
+                    <div class="fact-card">
+                        <h3>Notifications</h3>
+                        <ul class="noti-list">
+                            <li th:each="n : ${notifications}" th:classappend="${n.read} ? '' : 'unread'">
+                                <div>
+                                    <strong th:text="${n.title}">Title</strong>
+                                    <p th:text="${n.message}">Message</p>
+                                    <a class="muted small" th:if="${n.link != null}" th:href="${n.link}">Open →</a>
+                                </div>
+                                <span class="muted small" th:text="${#temporals.format(n.createdAt, 'MMM d, HH:mm')}">Jan 1, 10:00</span>
+                            </li>
+                            <li th:if="${#lists.isEmpty(notifications)}"><p class="muted">Nothing yet - booking updates will appear here.</p></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+<script th:src="@{/js/main.js?v=2}" defer></script>
+</body>
+</html>

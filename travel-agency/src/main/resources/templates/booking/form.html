@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <th:block th:replace="~{fragments :: pageHead('Booking details', 'Complete your Voyara booking: traveler details, review and submit.')}"></th:block>
+</head>
+<body>
+<header th:replace="~{fragments :: navbar('packages')}"></header>
+<main>
+    <div th:replace="~{fragments :: alerts}"></div>
+    <section class="page-hero">
+        <div class="container">
+            <p class="eyebrow">Booking</p>
+            <h1>Almost there</h1>
+            <p class="lede" th:text="|You are booking “${pkg.title}” departing ${#temporals.format(departure.startDate, 'MMMM d, yyyy')}.|">Booking summary</p>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container checkout-layout">
+            <div class="checkout-main">
+                <form th:action="@{/booking/create}" th:object="${form}" method="post" class="card-form" id="travelers-form">
+                    <input type="hidden" th:field="*{packageId}">
+                    <input type="hidden" th:field="*{departureId}">
+                    <input type="hidden" th:field="*{adults}">
+                    <input type="hidden" th:field="*{children}">
+
+                    <div class="alert alert-error" th:if="${error}" th:text="${error}">Error</div>
+
+                    <h2>Contact details</h2>
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="c-email">Email</label>
+                            <input id="c-email" type="email" th:field="*{contactEmail}" required>
+                            <p class="field-error" th:if="${#fields.hasErrors('contactEmail')}" th:errors="*{contactEmail}">Required</p>
+                        </div>
+                        <div class="field">
+                            <label for="c-phone">Phone</label>
+                            <input id="c-phone" type="tel" th:field="*{contactPhone}" required>
+                            <p class="field-error" th:if="${#fields.hasErrors('contactPhone')}" th:errors="*{contactPhone}">Required</p>
+                        </div>
+                    </div>
+
+                    <h2>Travelers <span class="muted" th:text="|(${form.adults} adult(s), ${form.children} child(ren))|">(1)</span></h2>
+                    <div id="traveler-rows">
+                        <fieldset class="traveler-row" th:each="t, st : *{travelers}">
+                            <legend th:text="|Traveler ${st.count}|">Traveler 1</legend>
+                            <div class="form-grid">
+                                <div class="field grow">
+                                    <label th:for="|tr-name-${st.index}|" class="sr-only">Full name</label>
+                                    <input th:id="|tr-name-${st.index}|" type="text" th:field="*{travelers[__${st.index}__].fullName}"
+                                           placeholder="Full name (as in passport)" required>
+                                    <p class="field-error" th:if="${#fields.hasErrors('travelers[' + st.index + '].fullName')}"
+                                       th:errors="*{travelers[__${st.index}__].fullName}">Required</p>
+                                </div>
+                                <div class="field">
+                                    <label th:for="|tr-type-${st.index}|" class="sr-only">Type</label>
+                                    <select th:id="|tr-type-${st.index}|" th:field="*{travelers[__${st.index}__].type}">
+                                        <option value="ADULT">Adult</option>
+                                        <option value="CHILD">Child</option>
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <label th:for="|tr-pass-${st.index}|" class="sr-only">Passport number</label>
+                                    <input th:id="|tr-pass-${st.index}|" type="text" th:field="*{travelers[__${st.index}__].passportNumber}"
+                                           placeholder="Passport nr. (optional)">
+                                </div>
+                                <div class="field">
+                                    <label th:for="|tr-nat-${st.index}|" class="sr-only">Nationality</label>
+                                    <input th:id="|tr-nat-${st.index}|" type="text" th:field="*{travelers[__${st.index}__].nationality}"
+                                           placeholder="Nationality (optional)">
+                                </div>
+                            </div>
+                            <button type="button" class="linklike row-remove" th:if="${st.count > 1}">Remove</button>
+                        </fieldset>
+                    </div>
+                    <button type="button" class="btn btn-ghost btn-sm" id="add-traveler">+ Add traveler</button>
+
+                    <h2>Anything else?</h2>
+                    <div class="field">
+                        <label for="c-special">Special requests (dietary, accessibility, celebrations...)</label>
+                        <textarea id="c-special" rows="4" th:field="*{specialRequests}"></textarea>
+                    </div>
+
+                    <button class="btn btn-primary btn-lg" type="submit">Create booking</button>
+                    <p class="muted small">No payment is taken at this step. After creating the booking you will receive bank transfer instructions; your seats are reserved immediately.</p>
+                </form>
+            </div>
+
+            <aside class="checkout-side">
+                <div class="fact-card">
+                    <h3>Your trip</h3>
+                    <div class="trip-summary">
+                        <img th:if="${pkg.cardImageUrl != null}" th:src="${pkg.cardImageUrl}" th:alt="${pkg.title}">
+                        <div class="media-ph" th:if="${pkg.cardImageUrl == null}"></div>
+                        <h4><a th:href="@{'/packages/' + ${pkg.slug}}" th:text="${pkg.title}">Title</a></h4>
+                        <p class="muted" th:text="${pkg.destination.name} + ' · ' + ${pkg.durationDays} + ' days'">Destination · 7 days</p>
+                        <p class="muted" th:text="'Departure ' + ${#temporals.format(departure.startDate, 'MMM d, yyyy')}">Departure Jan 12, 2026</p>
+                        <dl class="quote-lines">
+                            <div><span>Adults</span><span th:text="${form.adults} + ' × $' + ${#numbers.formatDecimal(quote.unitAdult, 1, 'COMMA', 2, 'POINT')}">1 × $1,290.00</span></div>
+                            <div th:if="${form.children > 0}"><span>Children</span><span th:text="${form.children} + ' × $' + ${#numbers.formatDecimal(quote.unitChild, 1, 'COMMA', 2, 'POINT')}">0 × $903.00</span></div>
+                            <div class="qb-sub"><span>Subtotal</span><span th:text="'$' + ${#numbers.formatDecimal(quote.subtotal, 1, 'COMMA', 2, 'POINT')}">$1,290.00</span></div>
+                            <div class="qb-sub"><span>Taxes & fees (5%)</span><span th:text="'$' + ${#numbers.formatDecimal(quote.taxes, 1, 'COMMA', 2, 'POINT')}">$64.50</span></div>
+                            <div class="qb-total"><span>Total</span><span th:text="'$' + ${#numbers.formatDecimal(quote.total, 1, 'COMMA', 2, 'POINT')}">$1,354.50</span></div>
+                        </dl>
+                    </div>
+                </div>
+                <div class="fact-card">
+                    <h3>Fair booking promise</h3>
+                    <p class="muted small">Free cancellation until payment is verified. Prices computed server-side and locked to your booking.</p>
+                </div>
+            </aside>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+<script th:src="@{/js/main.js?v=2}" defer></script>
+</body>
+</html>

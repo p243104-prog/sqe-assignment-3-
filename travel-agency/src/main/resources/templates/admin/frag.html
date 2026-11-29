@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <!-- admin fragments (all balanced) -->
+</head>
+<body>
+
+<th:block th:fragment="ahead(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title} + ' - Admin - ' + ${site['siteName']}">Admin</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</th:block>
+
+<aside th:fragment="sidebar(active)" class="admin-side">
+    <a class="brand brand-light" th:href="@{/admin}">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/><path d="M16 8l-2.5 5.5L8 16l2.5-5.5L16 8z" fill="currentColor" stroke="none"/>
+        </svg>
+        <span th:text="${site['siteName']}">Voyara</span>
+        <small>admin</small>
+    </a>
+    <nav class="admin-nav" aria-label="Admin navigation">
+        <a th:href="@{/admin}" th:classappend="${active}=='dashboard' ? 'is-active'">Dashboard</a>
+        <a th:href="@{/admin/bookings}" th:classappend="${active}=='bookings' ? 'is-active'">Bookings</a>
+        <a th:href="@{/admin/payments}" th:classappend="${active}=='payments' ? 'is-active'">Payments</a>
+        <a th:href="@{/admin/destinations}" th:classappend="${active}=='destinations' ? 'is-active'">Destinations</a>
+        <a th:href="@{/admin/packages}" th:classappend="${active}=='packages' ? 'is-active'">Packages</a>
+        <a th:href="@{/admin/inquiries}" th:classappend="${active}=='inquiries' ? 'is-active'">Inquiries</a>
+        <a th:href="@{/admin/testimonials}" th:classappend="${active}=='testimonials' ? 'is-active'">Reviews</a>
+        <a th:href="@{/admin/blog}" th:classappend="${active}=='blog' ? 'is-active'">Journal</a>
+        <a th:href="@{/admin/faqs}" th:classappend="${active}=='faqs' ? 'is-active'">FAQs</a>
+        <a th:href="@{/admin/users}" th:classappend="${active}=='users' ? 'is-active'">Users</a>
+        <a th:href="@{/admin/subscribers}" th:classappend="${active}=='subscribers' ? 'is-active'">Subscribers</a>
+        <a th:href="@{/admin/settings}" th:classappend="${active}=='settings' ? 'is-active'">Settings</a>
+    </nav>
+    <div class="admin-side-foot">
+        <a th:href="@{/}">View public site ↗</a>
+        <form th:action="@{/logout}" method="post"><button class="linklike" type="submit">Sign out</button></form>
+        <span class="muted small" sec:authentication="name">admin@voyara.travel</span>
+    </div>
+</aside>
+
+<header th:fragment="topbar(title)" class="admin-top">
+    <button class="admin-burger" type="button" aria-label="Toggle admin menu"
+            onclick="document.querySelector('.admin-shell').classList.toggle('side-open')">
+        <span></span><span></span><span></span>
+    </button>
+    <h1 th:text="${title}">Admin</h1>
+    <div class="alerts inline" th:if="${success != null or error != null}">
+        <div class="alert alert-success" th:if="${success}" th:text="${success}">OK</div>
+        <div class="alert alert-error" th:if="${error}" th:text="${error}">Error</div>
+    </div>
+</header>
+
+</body>
+</html>

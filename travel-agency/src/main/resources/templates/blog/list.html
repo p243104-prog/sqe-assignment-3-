@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <th:block th:replace="~{fragments :: pageHead('Journal', 'Field notes, destination guides and honest travel advice from the Voyara team.')}"></th:block>
+</head>
+<body>
+<header th:replace="~{fragments :: navbar('blog')}"></header>
+<main>
+    <div th:replace="~{fragments :: alerts}"></div>
+    <section class="page-hero">
+        <div class="container">
+            <p class="eyebrow">Journal</p>
+            <h1>Field notes & guides</h1>
+            <p class="lede">Written by the people who plan and guide the trips - not by a content farm.</p>
+        </div>
+    </section>
+    <section class="section">
+        <div class="container">
+            <div class="grid grid-3" th:if="${!#lists.isEmpty(posts.content)}">
+                <th:block th:each="post : ${posts.content}">
+                    <article th:replace="~{fragments :: blogCard(${post})}"></article>
+                </th:block>
+            </div>
+            <div class="empty-state" th:if="${#lists.isEmpty(posts.content)}">
+                <h2>No stories yet</h2>
+                <p>The journal is being written. Check back soon.</p>
+            </div>
+            <nav th:replace="fragments :: pagination(${posts}, ${pageBase})"></nav>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+<script th:src="@{/js/main.js?v=2}" defer></script>
+</body>
+</html>

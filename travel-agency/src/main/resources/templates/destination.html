@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <th:block th:replace="~{fragments :: pageHead(${destination.name}, ${destination.summary})}"></th:block>
+</head>
+<body>
+<header th:replace="~{fragments :: navbar('destinations')}"></header>
+<main>
+    <div th:replace="~{fragments :: alerts}"></div>
+
+    <section class="dest-hero" th:style="${destination.heroImageUrl != null} ? 'background-image:url(' + ${destination.heroImageUrl} + ')'">
+        <div class="dest-hero-veil" aria-hidden="true"></div>
+        <div class="container dest-hero-inner">
+            <nav class="crumbs" aria-label="Breadcrumb">
+                <a th:href="@{/destinations}">Destinations</a>
+                <span aria-hidden="true">/</span>
+                <span th:text="${destination.name}">Bali</span>
+            </nav>
+            <h1 th:text="${destination.name}">Bali</h1>
+            <p><span th:text="${destination.country}">Indonesia</span> <span aria-hidden="true">·</span> <span th:text="${destination.continent}">Asia</span></p>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container split">
+            <div class="split-main">
+                <p class="lede" th:text="${destination.summary}">Summary</p>
+                <div class="prose">
+                    <p th:each="line : ${#strings.arraySplit(destination.description, '\n')}" th:text="${line}">Paragraph</p>
+                </div>
+                <div class="gallery" th:if="${!#lists.isEmpty(destination.images)}">
+                    <h2 class="h-sm">Gallery</h2>
+                    <div class="gallery-grid">
+                        <button type="button" class="gallery-item" th:each="img : ${destination.images}"
+                                th:attr="data-full=${img.url}" th:if="${img.url != null}">
+                            <img th:src="${img.url}" th:alt="${img.caption != null ? img.caption : destination.name}" loading="lazy">
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <aside class="split-side">
+                <div class="fact-card">
+                    <h3>Know before you go</h3>
+                    <dl>
+                        <div><dt>Country</dt><dd th:text="${destination.country}">Indonesia</dd></div>
+                        <div th:if="${destination.bestSeason != null}"><dt>Best season</dt><dd th:text="${destination.bestSeason}">April - October</dd></div>
+                        <div th:if="${destination.language != null}"><dt>Languages</dt><dd th:text="${destination.language}">Indonesian</dd></div>
+                        <div th:if="${destination.currency != null}"><dt>Currency</dt><dd th:text="${destination.currency}">IDR</dd></div>
+                    </dl>
+                    <a class="btn btn-primary btn-block" th:href="@{|/packages?destination=${destination.slug}|}">See journeys in <span th:text="${destination.name}">Bali</span></a>
+                </div>
+            </aside>
+        </div>
+    </section>
+
+    <section class="section section-alt" th:if="${!#lists.isEmpty(destinationPackages)}">
+        <div class="container">
+            <div class="section-head">
+                <div>
+                    <p class="eyebrow">Journeys</p>
+                    <h2>Trips in <span th:text="${destination.name}">Bali</span></h2>
+                </div>
+            </div>
+            <div class="grid grid-pkg">
+                <th:block th:each="p : ${destinationPackages}">
+                    <article th:replace="~{fragments :: pkgCard(${p})}"></article>
+                </th:block>
+            </div>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+<dialog class="lightbox" aria-label="Image viewer">
+    <button type="button" class="lightbox-close" aria-label="Close">×</button>
+    <img src="" alt="Gallery image">
+</dialog>
+<script th:src="@{/js/main.js?v=2}" defer></script>
+</body>
+</html>

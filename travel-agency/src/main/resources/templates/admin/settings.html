@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{admin/frag :: ahead('Settings')}"></th:block>
+</head>
+<body>
+<div class="admin-shell">
+    <aside th:replace="~{admin/frag :: sidebar('settings')}"></aside>
+    <div class="admin-area">
+        <header th:replace="~{admin/frag :: topbar('Site settings')}"></header>
+        <section class="admin-content">
+            <form th:action="@{/admin/settings}" method="post" class="panel card-form">
+                <h2>Identity</h2>
+                <div class="form-grid">
+                    <div class="field"><label for="s-name">Site name</label><input id="s-name" type="text" name="siteName" th:value="${values['siteName']}"></div>
+                    <div class="field"><label for="s-tag">Tagline</label><input id="s-tag" type="text" name="tagline" th:value="${values['tagline']}"></div>
+                </div>
+                <h2>Contact details</h2>
+                <div class="form-grid">
+                    <div class="field"><label for="s-email">Public email</label><input id="s-email" type="text" name="contactEmail" th:value="${values['contactEmail']}"></div>
+                    <div class="field"><label for="s-phone">Public phone</label><input id="s-phone" type="text" name="contactPhone" th:value="${values['contactPhone']}"></div>
+                </div>
+                <div class="field"><label for="s-addr">Office address</label><input id="s-addr" type="text" name="contactAddress" th:value="${values['contactAddress']}"></div>
+
+                <h2>Bank transfer details (shown to customers)</h2>
+                <div class="form-grid">
+                    <div class="field"><label for="s-bank">Bank name</label><input id="s-bank" type="text" name="bankName" th:value="${values['bankName']}"></div>
+                    <div class="field"><label for="s-bacc">Account name</label><input id="s-bacc" type="text" name="bankAccountName" th:value="${values['bankAccountName']}"></div>
+                </div>
+                <div class="form-grid">
+                    <div class="field"><label for="s-bnum">Account number</label><input id="s-bnum" type="text" name="bankAccountNumber" th:value="${values['bankAccountNumber']}"></div>
+                    <div class="field"><label for="s-swift">SWIFT / BIC</label><input id="s-swift" type="text" name="bankSwift" th:value="${values['bankSwift']}"></div>
+                </div>
+                <div class="field"><label for="s-pinstr">Payment instructions</label><textarea id="s-pinstr" rows="3" name="paymentInstructions" th:text="${values['paymentInstructions']}">Instructions</textarea></div>
+
+                <h2>Social links</h2>
+                <div class="form-grid">
+                    <div class="field"><label for="s-ig">Instagram URL</label><input id="s-ig" type="url" name="instagramUrl" th:value="${values['instagramUrl']}"></div>
+                    <div class="field"><label for="s-fb">Facebook URL</label><input id="s-fb" type="url" name="facebookUrl" th:value="${values['facebookUrl']}"></div>
+                    <div class="field"><label for="s-x">X URL</label><input id="s-x" type="url" name="xUrl" th:value="${values['xUrl']}"></div>
+                </div>
+
+                <h2>Footer</h2>
+                <div class="field"><label for="s-fn">Footer note</label><input id="s-fn" type="text" name="footerNote" th:value="${values['footerNote']}"></div>
+
+                <button class="btn btn-primary btn-lg" type="submit">Save settings</button>
+                <p class="muted small">Settings apply immediately across the public site (navbar, footer, booking pages).</p>
+            </form>
+        </section>
+    </div>
+</div>
+<script th:src="@{/js/main.js?v=2}" defer></script>
+</body>
+</html>

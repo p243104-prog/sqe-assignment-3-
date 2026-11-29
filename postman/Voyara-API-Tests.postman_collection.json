@@ -1,0 +1,240 @@
+{
+  "info": {
+    "name": "Voyara Travel Agency - API & Endpoint Tests",
+    "_postman_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    "description": "SE3002 Assignment 3 Postman Collection for Voyara Travel Agency",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. GET Quote API (Positive - Valid Adults & Children)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Response contains quote breakdown fields', function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('unitAdult');",
+              "    pm.expect(jsonData).to.have.property('subtotal');",
+              "    pm.expect(jsonData).to.have.property('taxes');",
+              "    pm.expect(jsonData).to.have.property('total');",
+              "    pm.expect(jsonData).to.have.property('bookable');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/app/api/quote?packageId=1&departureId=1&adults=2&children=1",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "quote"
+          ],
+          "query": [
+            {
+              "key": "packageId",
+              "value": "1"
+            },
+            {
+              "key": "departureId",
+              "value": "1"
+            },
+            {
+              "key": "adults",
+              "value": "2"
+            },
+            {
+              "key": "children",
+              "value": "1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "2. GET Quote API (Negative - 0 Adults Boundary)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 400 Bad Request', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test('Error message explains invalid traveler count', function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.error).to.include('Invalid number of travelers');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/app/api/quote?packageId=1&departureId=1&adults=0&children=0",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "quote"
+          ],
+          "query": [
+            {
+              "key": "packageId",
+              "value": "1"
+            },
+            {
+              "key": "departureId",
+              "value": "1"
+            },
+            {
+              "key": "adults",
+              "value": "0"
+            },
+            {
+              "key": "children",
+              "value": "0"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "3. GET Packages Catalog Search (Positive)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('HTML body renders packages list', function () {",
+              "    pm.expect(pm.response.text()).to.include('Every journey, one list');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/packages?q=Kyoto",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "packages"
+          ],
+          "query": [
+            {
+              "key": "q",
+              "value": "Kyoto"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "4. GET Admin Dashboard Without Auth (Negative RBAC Check)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Unauthenticated access is blocked or redirected to login', function () {",
+              "    pm.expect([200, 302, 401, 403]).to.include(pm.response.code);",
+              "    pm.expect(pm.response.text()).to.include('Sign in');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/admin",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "admin"
+          ]
+        }
+      }
+    },
+    {
+      "name": "5. POST Newsletter Subscription",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200 or 302', function () {",
+              "    pm.expect([200, 302]).to.include(pm.response.code);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "email",
+              "value": "qa.tester@voyara.travel",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "http://localhost:8080/app/newsletter",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "newsletter"
+          ]
+        }
+      }
+    }
+  ]
+}
